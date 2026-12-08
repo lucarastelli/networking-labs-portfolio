@@ -19,6 +19,8 @@ The lab was implemented using Boson NetSim.
 
 ## 3. Network Topology
 
+![Network Topology](screenshots/network-topology.png)
+
 The network consists of:
 
 - 1 Cisco Router (Router1)
@@ -101,6 +103,24 @@ ICMP connectivity was tested from PC1 to the other end devices.
 | PC4 - 192.168.20.20 | Successful |
 
 All ping tests completed successfully with 0% packet loss.
+
+### Verification Screenshots
+
+**Switch1 - VLAN and Trunk Verification**
+
+![Switch1 Verification](screenshots/vlan-trunk-verification-switch1.png)
+
+**Switch2 - VLAN and Trunk Verification**
+
+![Switch2 Verification](screenshots/vlan-trunk-verification-switch2.png)
+
+**Router1 - Inter-VLAN Routing Verification**
+
+![Router1 Verification](screenshots/router-intervlan-verification.png)
+
+**PC1 - Connectivity Tests**
+
+![Connectivity Tests](screenshots/connectivity-tests.png)
 
 ## 8. Security and Best Practices
 
