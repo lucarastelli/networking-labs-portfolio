@@ -19,6 +19,7 @@ The lab was implemented using Boson NetSim.
 
 ## 3. Network Topology
 
+
 ![Network Topology](screenshots/network-topology.png)
 
 The network consists of:
