@@ -30,8 +30,8 @@ The topology consists of:
 - 3 Cisco routers
 - 3 Cisco switches
 - 3 PCs
-- 3 VLANs
-- 1 centralized DHCP server
+- 3 separate VLANs (100, 200 and 300)
+- 1 centralized DHCP server hosted on Router1
 
 ## IP Addressing
 
