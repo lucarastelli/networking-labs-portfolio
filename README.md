@@ -14,27 +14,34 @@ This repository documents my hands-on networking labs, technical projects and co
 - Inter-VLAN Routing
 - Routing and Switching
 - DHCP and DHCP Relay
-- Spanning Tree Protocol (STP)
-- Access Control Lists (ACLs)
-- Network Address Translation (NAT)
-- Network Security
-- Quality of Service (QoS)
+- Cisco IOS CLI
+- IPv4 Addressing and Subnetting
+- OSPF
+- Network Troubleshooting
 
-## Networking Labs
+## Completed Projects
 
-| Category | Description |
+| Project | Description |
 |---|---|
-| [VLAN Labs](VLAN-Labs/) | VLAN configuration and trunking |
-| [DHCP Labs](DHCP-Labs/) | DHCP configuration and relay |
-| [STP Labs](STP-Labs/) | Spanning Tree Protocol |
-| [ACL Labs](ACL-Labs/) | Access Control Lists |
-| [NAT Labs](NAT-Labs/) | Network Address Translation |
-| [Network Security](Network-Security/) | DHCP Snooping, DAI and Port Security |
-| [QoS Labs](QoS-Labs/) | Quality of Service and DSCP |
+| [VLAN, Trunking & Inter-VLAN Routing](VLAN-Labs/01-VLAN-Trunking-InterVLAN-Routing/) | VLAN configuration, 802.1Q trunking and Router-on-a-Stick |
+| [DHCP Server & DHCP Relay](DHCP-Labs/01-DHCP-Server-and-Relay/) | Centralized DHCP server, multiple DHCP pools and DHCP Relay across three networks |
+
+## Planned Projects
+
+The following projects are planned as part of my ongoing practical learning journey.
+
+| Project | Topics |
+|---|---|
+| STP Labs | Spanning Tree Protocol |
+| ACL Labs | Standard and Extended Access Control Lists |
+| NAT Labs | Static NAT, Dynamic NAT and PAT |
+| Network Security | DHCP Snooping, Dynamic ARP Inspection and Port Security |
+| QoS Labs | Quality of Service and DSCP |
 
 ## Tools
 
 - Cisco Packet Tracer
+- Boson NetSim
 - Cisco IOS CLI
 - Wireshark
 
