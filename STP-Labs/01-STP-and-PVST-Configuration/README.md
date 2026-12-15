@@ -103,7 +103,7 @@ spanning-tree vlan 20 priority 4096
 
 ### PVST+ Summary
 
-![PVST Summary](screenshots/stp-pvst-summary-switchA.png)
+![PVST Summary](screenshots/stp-pvst-summary-switchA.png.png)
 
 ### VLAN 10 Verification
 
@@ -115,7 +115,7 @@ spanning-tree vlan 20 priority 4096
 
 ### VLAN 20 Verification
 
-![VLAN 20 SwitchA](screenshots/stp-pvst-vlan20-switchA.png)
+![VLAN 20 SwitchA](screenshots/stp-pvst-vlan20-switchA.png.png)
 
 ![VLAN 20 SwitchB](screenshots/stp-pvst-vlan20-switchB.png)
 
