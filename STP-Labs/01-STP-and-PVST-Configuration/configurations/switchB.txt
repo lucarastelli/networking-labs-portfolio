@@ -1,0 +1,97 @@
+
+SwitchB#show running-config 
+Building configuration...
+
+Current configuration : 1316 bytes
+!
+Version 15.b
+service timestamps debug uptime
+service timestamps log uptime
+no service password-encryption
+!
+hostname SwitchB
+!
+!
+!
+!
+ip subnet-zero
+!
+ip cef
+no ip domain-lookup
+spanning-tree mode pvst
+spanning-tree vlan 10 priority 4096
+spanning-tree extend system-id
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/1
+ switchport mode trunk
+ spanning-tree vlan 1 cost 100
+!
+interface FastEthernet0/2
+ switchport mode access
+!
+interface FastEthernet0/3
+ switchport mode trunk
+!
+interface FastEthernet0/4
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/5
+ switchport mode access
+!
+interface FastEthernet0/6
+ switchport mode access
+!
+interface FastEthernet0/7
+ switchport mode access
+!
+interface FastEthernet0/8
+ switchport mode access
+!
+interface FastEthernet0/9
+ switchport mode access
+!
+interface FastEthernet0/10
+ switchport mode access
+!
+interface FastEthernet0/11
+ switchport mode access
+!
+interface FastEthernet0/12
+ switchport mode access
+!
+!
+interface Vlan 1
+ no ip address
+ no ip route-cache
+!
+vlan 10 name VLAN0010
+vlan 20 name VLAN0020
+!
+!
+!
+ip classless
+no ip http server
+!
+!
+!
+!
+!
+!
+line con 0
+line aux 0
+line vty 0 15
+ login 
+!
+!
+no scheduler allocate
+end
