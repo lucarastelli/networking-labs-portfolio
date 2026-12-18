@@ -1,0 +1,77 @@
+
+Router1#show running-config 
+Building configuration...
+
+Current configuration : 1160 bytes
+!
+Version 15.b
+service timestamps debug uptime
+service timestamps log uptime
+no service password-encryption
+!
+hostname Router1
+!
+!
+!
+!
+ip subnet-zero
+!
+ip cef
+no ip domain-lookup
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ ip address 172.16.1.1 255.255.255.255
+ no ip directed broadcast
+!
+interface FastEthernet0/0
+ description Connection to Switch1
+ ip address 192.168.100.1 255.255.255.0
+ no ip directed-broadcast
+ ip access-group 101 in
+!
+interface FastEthernet1/0
+ description Connection to Router2
+ ip address 203.0.113.1 255.255.255.252
+ no ip directed-broadcast
+!
+!
+!
+router ospf 100
+ router-id 1.1.1.1
+ log-adjacency-changes
+ network 172.16.1.1 0.0.0.0 area 0
+ network 192.168.100.0 0.0.0.255 area 0
+ network 203.0.113.0 0.0.0.3 area 0
+!
+!
+!
+!
+ip classless
+no ip http server
+!
+access-list 101 deny   icmp 192.168.100.0 0.0.0.255 host 172.16.1.2
+access-list 101 permit icmp 192.168.100.0 0.0.0.255 any
+access-list 101 permit tcp 192.168.100.0 0.0.0.255 172.16.1.0 0.0.0.3 eq telnet
+!
+!
+!
+!
+!
+!
+line con 0
+line aux 0
+line vty 0 15
+ login 
+ password boson
+!
+!
+no scheduler allocate
+end

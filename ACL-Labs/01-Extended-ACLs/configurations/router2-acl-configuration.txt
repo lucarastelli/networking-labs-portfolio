@@ -1,0 +1,78 @@
+
+Router2#show running-config 
+Building configuration...
+
+Current configuration : 1164 bytes
+!
+Version 15.b
+service timestamps debug uptime
+service timestamps log uptime
+no service password-encryption
+!
+hostname Router2
+!
+!
+!
+!
+ip subnet-zero
+!
+ip cef
+no ip domain-lookup
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ ip address 172.16.1.2 255.255.255.255
+ no ip directed broadcast
+!
+interface FastEthernet0/0
+ description Connection to Switch2
+ ip address 192.168.200.1 255.255.255.0
+ no ip directed-broadcast
+ ip access-group vtyaccess in
+!
+interface FastEthernet1/0
+ description Connection to Router1
+ ip address 203.0.113.2 255.255.255.252
+ no ip directed-broadcast
+!
+!
+!
+router ospf 100
+ router-id 2.2.2.2
+ log-adjacency-changes
+ network 172.16.1.2 0.0.0.0 area 0
+ network 192.168.200.0 0.0.0.255 area 0
+ network 203.0.113.0 0.0.0.3 area 0
+!
+!
+!
+!
+ip classless
+no ip http server
+!
+ip access-list extended vtyaccess
+ deny   icmp 192.168.200.0 0.0.0.255 192.168.100.0 0.0.0.255
+ permit tcp 192.168.200.0 0.0.0.255 172.16.1.0 0.0.0.3 eq telnet
+ permit icmp 192.168.200.0 0.0.0.255 any
+!
+!
+!
+!
+!
+!
+line con 0
+line aux 0
+line vty 0 15
+ login 
+ password boson
+!
+!
+no scheduler allocate
+end
