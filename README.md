@@ -7,9 +7,9 @@ This repository documents my hands-on Cisco labs. Labs are based on guided CCNA 
 
 ## Featured Project
 
-| Project | Description |
-|---|---|
-| [Enterprise Network Mega Lab](Mega-Lab/) | Integrated two-office enterprise network in Packet Tracer: 3-tier campus design, VLANs, EtherChannel, HSRP, Rapid PVST+, OSPF, DHCP/DNS/NTP/SNMP/Syslog/SSH, NAT/PAT, ACLs, Layer 2 security, IPv6 and wireless (WLC) |
+| Project | Description | Status |
+|---|---|---|
+| [Enterprise Network Mega Lab](Mega-Lab/) | Integrated two-office enterprise network in Packet Tracer: 3-tier campus design, VLANs, EtherChannel, HSRP, Rapid PVST+, OSPF, DHCP/DNS/NTP/SNMP/Syslog/SSH, NAT/PAT, ACLs, Layer 2 security, IPv6 and wireless (WLC) | Documentation in progress |
 
 ## Completed Projects
 
