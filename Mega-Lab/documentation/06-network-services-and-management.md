@@ -134,7 +134,7 @@ ntp server 216.239.35.0
 ntp master 5
 ```
 
-R1 operates as a Stratum 5 NTP server for the internal network.
+R1 is configured as a Stratum 5 NTP server for the internal network.
 
 ### NTP Authentication
 
@@ -155,7 +155,17 @@ ntp trusted-key 1
 ntp server 10.0.0.76 key 1
 ```
 
+### Packet Tracer Verification Notes
+
 NTP synchronization can take considerable time in Cisco Packet Tracer. Immediate synchronization is not required to continue the laboratory.
+
+During verification on ASW-A1, `show ntp associations` showed responses from 10.0.0.33 and 10.0.0.37. The association with 10.0.0.33 was marked as the selected peer (`*`).
+
+The association with R1's Loopback0 address, 10.0.0.76, showed a reach value of 0 at the time of verification.
+
+R1's `show ntp status` output also reported that the device was unsynchronized, while its configured external NTP peer showed an `.INIT.` state and a reach value of 0.
+
+These observations document the NTP behaviour in the Packet Tracer simulation at the time of testing. They do not, by themselves, establish a configuration failure. The configured NTP settings were retained in accordance with the laboratory requirements.
 
 ## 5. SNMP Configuration
 
@@ -195,6 +205,20 @@ logging buffered 8192
 ```
 
 This provides centralized event collection and local logging for network troubleshooting.
+
+### Syslog Verification
+
+The `show logging` command was executed on all four Distribution switches and all six Access switches.
+
+The verification output showed:
+
+- Local logging buffer size: 8192 bytes.
+- Logging threshold: debugging.
+- Remote Syslog server: 10.5.0.4.
+
+The exported running-configuration files do not display the `logging buffered 8192` command, although the operational `show logging` output reports an 8192-byte local buffer.
+
+Both the configuration exports and operational verification outputs are retained as evidence. This difference is documented without manually modifying the exported configuration files.
 
 ## 7. FTP and IOS Image Upgrade
 
@@ -488,6 +512,10 @@ show lldp neighbors detail
 The laboratory uses R1 as the centralized DHCP and NTP server, while SRV1 provides DNS, FTP and Syslog services.
 
 DHCP relay allows clients in multiple VLANs and office environments to obtain their addressing information from a single server.
+
+NTP authentication is configured across the Core, Distribution and Access layers. Packet Tracer synchronization behaviour and the observed NTP association states are documented separately from the intended configuration.
+
+Syslog forwarding is configured towards SRV1. Local buffer size, logging severity and remote server information were verified using `show logging` on all Distribution and Access switches.
 
 NAT and PAT provide Internet connectivity and external access to the internal server infrastructure.
 
