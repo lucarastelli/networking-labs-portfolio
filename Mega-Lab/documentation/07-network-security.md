@@ -93,11 +93,34 @@ interface FastEthernet0/1
  switchport port-security violation restrict
 ```
 
+The maximum number of secure MAC addresses depends on the connected device:
+
+- Single-device connections use a maximum of one MAC address.
+- Phone connections with a PC connected through the phone use a maximum of two MAC addresses.
+- SRV1 uses a single MAC address because it does not use virtualization.
+
 The `restrict` violation mode drops traffic from unauthorized MAC addresses while maintaining connectivity for valid secure MAC addresses.
 
 It also increments the security violation counter and generates notifications.
 
 Sticky MAC learning allows dynamically learned secure MAC addresses to be retained in the running configuration.
+
+### Port Security Verification
+
+Port Security was inspected on all six Access switches using:
+
+```cisco
+show port-security interface FastEthernet0/1
+show running-config
+```
+
+The verification confirmed:
+
+- Port Security enabled on all six F0/1 interfaces.
+- Correct maximum MAC address limits.
+- Sticky secure MAC addresses present in the running configuration.
+- `restrict` violation mode configured.
+- Secure interfaces operational with zero recorded violations at the time of inspection.
 
 ## 3. DHCP Snooping
 
@@ -164,6 +187,23 @@ interface FastEthernet0/2
  ip dhcp snooping limit rate 100
 ```
 
+### DHCP Snooping Verification
+
+Operational verification was performed on ASW-A1 and ASW-B1 using:
+
+```cisco
+show ip dhcp snooping
+```
+
+The outputs confirmed:
+
+- DHCP Snooping globally enabled.
+- Correct active VLANs on both switches.
+- DHCP Option 82 insertion disabled.
+- G0/1 and G0/2 configured as trusted interfaces.
+- F0/1 configured with a 15 pps rate limit.
+- ASW-A1 F0/2 configured with a 100 pps rate limit for the WLC1 connection.
+
 ## 4. Dynamic ARP Inspection (DAI)
 
 Dynamic ARP Inspection is enabled on all Access switches to protect against ARP spoofing and ARP poisoning attacks.
@@ -210,6 +250,23 @@ interface GigabitEthernet0/1
 ```
 
 Trusted interfaces bypass the normal DAI validation process.
+
+### DAI Verification
+
+Operational verification was performed on ASW-A1 and ASW-B1 using:
+
+```cisco
+show ip arp inspection
+show ip arp inspection interfaces
+```
+
+The outputs confirmed:
+
+- DAI enabled and active on all required VLANs.
+- Source MAC, destination MAC and IP address validation enabled.
+- G0/1 and G0/2 configured as trusted interfaces.
+- Access interfaces configured as untrusted.
+- No dropped ARP packets or validation failures recorded at the time of inspection.
 
 ## Verification
 
@@ -266,6 +323,8 @@ Port Security, DHCP Snooping and Dynamic ARP Inspection provide additional prote
 
 DHCP Snooping and DAI work together to reduce the risk of unauthorized DHCP services and ARP-based attacks.
 
+Operational verification outputs were collected from representative Access switches ASW-A1 and ASW-B1. Port Security configuration and operational status were inspected across all six Access switches.
+
 ### Cisco Packet Tracer Limitations
 
 This laboratory was implemented using Cisco Packet Tracer.
@@ -274,7 +333,7 @@ Some commands, configuration behaviors and verification outputs may differ from 
 
 Packet Tracer may not reproduce every feature or behavior of a real Cisco IOS implementation.
 
-Configuration and operational verification will therefore be documented using the available running configurations, relevant `show` commands and supporting screenshots where necessary.
+Configuration and operational verification are therefore documented using the available running configurations, relevant `show` commands and supporting screenshots where necessary.
 
 ## Reference
 
