@@ -26,15 +26,28 @@ The infrastructure includes two office environments:
 
 ![Enterprise Network Mega Lab Topology](topology/mega-lab-topology.png)
 
+## Project Navigation
+
+Explore the main components of the project:
+
+| Section | Description |
+|---|---|
+| [Technical Documentation](documentation/) | Implementation details, configuration procedures and verification results for all nine lab sections. |
+| [Device Configurations](configurations/) | Cisco IOS running configurations organized by Core, Distribution and Access layers. |
+| [Verification Evidence](evidence/) | Screenshots and command outputs documenting selected configuration and operational checks. |
+| [Network Topology](topology/mega-lab-topology.png) | Complete enterprise network topology. |
+
 ## Technologies Implemented
 
 ### 01. Initial Device Configuration
+
 - Hostname configuration
 - Local authentication
 - Password encryption
 - Console and VTY access configuration
 
 ### 02. VLANs and Layer 2 Switching
+
 - VLANs and VLAN segmentation
 - VTPv2
 - 802.1Q trunking
@@ -45,6 +58,7 @@ The infrastructure includes two office environments:
 - Access port configuration
 
 ### 03. Layer 3 Switching and Redundancy
+
 - IPv4 addressing and subnetting
 - Inter-VLAN routing
 - Layer 3 EtherChannel
@@ -52,6 +66,7 @@ The infrastructure includes two office environments:
 - First-hop redundancy
 
 ### 04. Spanning Tree Protocol
+
 - Rapid PVST+
 - Root Bridge election
 - STP priority configuration
@@ -59,6 +74,7 @@ The infrastructure includes two office environments:
 - BPDU Guard
 
 ### 05. Routing
+
 - OSPFv2
 - Single-area OSPF (Area 0)
 - Router ID configuration
@@ -68,6 +84,7 @@ The infrastructure includes two office environments:
 - Default route propagation
 
 ### 06. Network Services and Management
+
 - DHCP and DHCP relay
 - DNS
 - NTP
@@ -80,6 +97,7 @@ The infrastructure includes two office environments:
 - LLDP
 
 ### 07. Network Security
+
 - Standard ACLs
 - Extended ACLs
 - Port Security
@@ -87,6 +105,7 @@ The infrastructure includes two office environments:
 - Dynamic ARP Inspection (DAI)
 
 ### 08. IPv6
+
 - IPv6 addressing
 - IPv6 routing
 - EUI-64
@@ -94,6 +113,7 @@ The infrastructure includes two office environments:
 - Recursive and fully specified routes
 
 ### 09. Wireless Networking
+
 - Wireless LAN Controller (WLC)
 - Lightweight Access Points (LWAP)
 - Dynamic interfaces
@@ -105,7 +125,9 @@ The infrastructure includes two office environments:
 
 This repository documents my practical implementation of the laboratory.
 
-Each technical section will include:
+Each technical section includes relevant implementation details, configuration information and verification procedures.
+
+The documentation covers:
 
 - Configuration objectives.
 - Relevant Cisco IOS commands.
@@ -168,3 +190,4 @@ This laboratory was implemented in a simulated environment using Cisco Packet Tr
 Some features and behaviors may be subject to Packet Tracer simulation limitations and may differ from real Cisco hardware implementations.
 
 This project is intended for educational and professional portfolio purposes.
+
