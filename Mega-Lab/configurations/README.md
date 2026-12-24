@@ -1,9 +1,9 @@
 
 # Device Configurations
 
-This directory contains selected device configurations from the Enterprise Network Mega Lab.
+This directory contains selected Cisco IOS running configurations from the Enterprise Network Mega Lab.
 
-The configurations are organized by network device role to provide a clear overview of the implemented network infrastructure and its technologies.
+The configurations are organized by network device role, reflecting the three-tier enterprise network architecture.
 
 ## Directory Structure
 
@@ -11,8 +11,23 @@ The configurations are organized by network device role to provide a clear overv
 configurations/
 ├── README.md
 ├── core/
+│   ├── README.md
+│   ├── CSW1-running-config.txt
+│   └── CSW2-running-config.txt
 ├── distribution/
+│   ├── README.md
+│   ├── DSW-A1-running-config.txt
+│   ├── DSW-A2-running-config.txt
+│   ├── DSW-B1-running-config.txt
+│   └── DSW-B2-running-config.txt
 └── access/
+    ├── README.md
+    ├── ASW-A1-running-config.txt
+    ├── ASW-A2-running-config.txt
+    ├── ASW-A3-running-config.txt
+    ├── ASW-B1-running-config.txt
+    ├── ASW-B2-running-config.txt
+    └── ASW-B3-running-config.txt
 ```
 
 ## Network Devices
@@ -22,6 +37,38 @@ configurations/
 | Core | CSW1, CSW2 | Layer 3 switching, routing and core connectivity |
 | Distribution | DSW-A1, DSW-A2, DSW-B1, DSW-B2 | Inter-VLAN routing, HSRP, OSPF and network redundancy |
 | Access | ASW-A1, ASW-A2, ASW-A3, ASW-B1, ASW-B2, ASW-B3 | End-device connectivity and Layer 2 security |
+
+## Configuration Directories
+
+### Core Layer
+
+Contains the running configurations for the two core multilayer switches.
+
+- [Core Switch Configurations](core/README.md)
+- [CSW1 Running Configuration](core/CSW1-running-config.txt)
+- [CSW2 Running Configuration](core/CSW2-running-config.txt)
+
+### Distribution Layer
+
+Contains the running configurations for the four distribution switches.
+
+- [Distribution Switch Configurations](distribution/README.md)
+- [DSW-A1 Running Configuration](distribution/DSW-A1-running-config.txt)
+- [DSW-A2 Running Configuration](distribution/DSW-A2-running-config.txt)
+- [DSW-B1 Running Configuration](distribution/DSW-B1-running-config.txt)
+- [DSW-B2 Running Configuration](distribution/DSW-B2-running-config.txt)
+
+### Access Layer
+
+Contains the running configurations for the six access switches.
+
+- [Access Switch Configurations](access/README.md)
+- [ASW-A1 Running Configuration](access/ASW-A1-running-config.txt)
+- [ASW-A2 Running Configuration](access/ASW-A2-running-config.txt)
+- [ASW-A3 Running Configuration](access/ASW-A3-running-config.txt)
+- [ASW-B1 Running Configuration](access/ASW-B1-running-config.txt)
+- [ASW-B2 Running Configuration](access/ASW-B2-running-config.txt)
+- [ASW-B3 Running Configuration](access/ASW-B3-running-config.txt)
 
 ## Configuration Scope
 
@@ -45,5 +92,4 @@ The configurations cover the following technologies:
 - Configurations are derived from the completed Packet Tracer lab.
 - Sensitive information, including passwords, password hashes and community strings, must be removed or sanitized before publication.
 - These files represent the lab configuration and should not be interpreted as production-ready configurations.
-- Packet Tracer simulation behavior may differ from physical Cisco hardware.
-
+- Packet Tracer simulation behavior may differ from physical Cisco hardware implementations.
