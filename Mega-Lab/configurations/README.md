@@ -90,6 +90,5 @@ The configurations cover the following technologies:
 ## Notes
 
 - Configurations are derived from the completed Packet Tracer lab.
-- Sensitive information, including passwords, password hashes and community strings, must be removed or sanitized before publication.
 - These files represent the lab configuration and should not be interpreted as production-ready configurations.
 - Packet Tracer simulation behavior may differ from physical Cisco hardware implementations.
