@@ -70,6 +70,41 @@ The ACL allows ICMP communication between the specified subnets while blocking o
 
 All other traffic is explicitly permitted.
 
+### ACL Verification: Observed Behaviour and Configuration Discrepancy
+
+During operational verification, a discrepancy was observed between the running configuration and the output of the interface verification command.
+
+The command below is present under `interface Vlan10` in the running configuration of both DSW-A1 and DSW-A2:
+
+```cisco
+ip access-group OfficeA_to_OfficeB in
+```
+
+However, executing:
+
+```cisco
+show ip interface vlan 10
+```
+
+reported:
+
+```text
+Inbound access list is not set
+```
+
+This result does not match the ACL application shown in the running configuration.
+
+Additional verification produced the following observations:
+
+- `show access-lists` on DSW-A1 displayed match counters for the ACL entries.
+- ICMP communication from Office A to Office B was successful during the functional test.
+- A Telnet connection attempt to the tested Office B destination timed out. This result was consistent with the ACL deny rule, although the timeout alone does not establish that the ACL caused the failure.
+- DSW-A2 did not show corresponding counter increments during the test, as it was the HSRP standby switch for VLAN 10 and traffic was handled by DSW-A1.
+
+The observed results are consistent with the intended ACL filtering behaviour. However, the discrepancy reported by `show ip interface vlan 10` remains unresolved.
+
+This behaviour is documented as an observed Cisco Packet Tracer laboratory result and is not assumed to be a confirmed software limitation or defect.
+
 ## 2. Port Security
 
 Port Security is configured on the F0/1 interface of each Access switch.
