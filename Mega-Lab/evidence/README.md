@@ -16,6 +16,8 @@ evidence/
 │   └── README.md
 ├── access/
 │   └── README.md
+├── ssh/
+│   └── README.md
 └── security/
     ├── README.md
     ├── access/
@@ -45,6 +47,12 @@ Syslog verification screenshots collected from all four Distribution switches.
 VTP and Syslog verification screenshots collected from all six Access switches.
 
 - [Access Switch Evidence](access/README.md)
+
+### SSH Verification
+
+Evidence documenting SSH and RSA key verification activities across the network infrastructure.
+
+- [SSH Verification Evidence](ssh/README.md)
 
 ### Network Security Verification
 
