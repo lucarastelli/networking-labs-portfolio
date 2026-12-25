@@ -17,6 +17,21 @@ The Layer 3 EtherChannel between CSW1 and CSW2 retains its default OSPF network 
 
 R1 also uses two recursive IPv4 static default routes: a primary route and a floating static route with a higher administrative distance. The default route is advertised into the OSPF domain.
 
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [OSPF Process and Router ID Configuration](#1-ospf-process-and-router-id-configuration) | OSPF process and Router ID assignments |
+| [OSPF Network Advertisement](#2-ospf-network-advertisement) | Network statements and interface advertisement |
+| [Passive Interface Configuration](#3-passive-interface-configuration) | Passive interfaces on routing devices |
+| [OSPF Point-to-Point Network Type](#4-ospf-point-to-point-network-type) | Point-to-point links and EtherChannel exception |
+| [Static Default Routes on R1](#5-static-default-routes-on-r1) | Primary and floating static routes |
+| [OSPF Default Route Advertisement](#6-ospf-default-route-advertisement) | Default route propagation |
+| [Verification](#7-verification) | Verification commands and objectives |
+| [Implementation Notes](#implementation-notes) | Routing design and operational considerations |
+| [Related Documentation](#related-documentation) | Project documentation and configurations |
+| [Reference](#reference) | Original laboratory source |
+
 ## Configuration Objectives
 
 The following requirements are covered:
