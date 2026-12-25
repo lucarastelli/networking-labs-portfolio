@@ -112,5 +112,5 @@ The configurations cover the following technologies:
 ## Navigation
 
 - [Main Project README](../README.md)
-- [Technical Documentation](../documentation.md)
+- [Technical Documentation](../documentation)
 - [Verification Evidence](../evidence/README.md)
