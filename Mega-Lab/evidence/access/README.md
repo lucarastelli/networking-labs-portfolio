@@ -12,17 +12,6 @@ The `show vtp status` command was used to verify the following parameters:
 - VTP operating mode: Client.
 - VLAN database and configuration revision.
 
-### VTP Verification Screenshots
-
-| Device | Screenshot |
-|---|---|
-| ASW-A1 | [ASW-A1 VTP Verification](ASW-A1-vtp-verification.png) |
-| ASW-A2 | [ASW-A2 VTP Verification](ASW-A2-vtp-verification.png) |
-| ASW-A3 | [ASW-A3 VTP Verification](ASW-A3-vtp-verification.png) |
-| ASW-B1 | [ASW-B1 VTP Verification](ASW-B1-vtp-verification.png) |
-| ASW-B2 | [ASW-B2 VTP Verification](ASW-B2-vtp-verification.png) |
-| ASW-B3 | [ASW-B3 VTP Verification](ASW-B3-vtp-verification.png) |
-
 ### VTP Evidence
 
 #### Office A
