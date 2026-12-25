@@ -1,4 +1,5 @@
 
+
 # 07 – Network Security: ACLs and Layer 2 Security
 
 ## Overview
@@ -15,6 +16,19 @@ The following security technologies are implemented:
 - Dynamic ARP Inspection (DAI).
 
 These mechanisms provide traffic control, protection against unauthorized devices and mitigation of DHCP-based and ARP-based attacks.
+
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [Extended ACL](#1-extended-access-control-list) | Inter-office traffic filtering |
+| [Port Security](#2-port-security) | MAC address restrictions on Access switches |
+| [DHCP Snooping](#3-dhcp-snooping) | Protection against rogue DHCP servers |
+| [Dynamic ARP Inspection](#4-dynamic-arp-inspection-dai) | ARP spoofing and poisoning protection |
+| [Verification](#verification) | Verification commands and objectives |
+| [Implementation Notes](#implementation-notes) | Deployment scope and Packet Tracer observations |
+| [Evidence](#related-evidence) | Operational screenshots |
+| [Related Documentation](#related-documentation) | Configuration files and project documentation |
 
 ## Configuration Objectives
 
@@ -369,6 +383,44 @@ Some commands, configuration behaviors and verification outputs may differ from 
 Packet Tracer may not reproduce every feature or behavior of a real Cisco IOS implementation.
 
 Configuration and operational verification are therefore documented using the available running configurations, relevant `show` commands and supporting screenshots where necessary.
+
+## Related Evidence
+
+The following directories contain the operational verification screenshots associated with this section.
+
+### Access Layer Security
+
+DHCP Snooping and Dynamic ARP Inspection verification on ASW-A1 and ASW-B1.
+
+- [Access Switch Security Evidence](../evidence/security/access/README.md)
+
+### Distribution Layer Security
+
+Extended ACL verification on DSW-A1 and DSW-A2.
+
+- [Distribution Switch Security Evidence](../evidence/security/distribution/README.md)
+
+### Port Security
+
+Port Security verification screenshots for all six Access switches.
+
+- [Port Security Evidence](../evidence/security/port-security/README.md)
+
+### Complete Security Evidence Index
+
+- [Network Security Evidence](../evidence/security/README.md)
+- [Complete Evidence Index](../evidence/README.md)
+
+## Related Documentation
+
+- [Main Project README](../README.md)
+- [Network Configurations](../configurations/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+- [Access Switch Configurations](../configurations/access/README.md)
+- [VLANs, Layer 2 and EtherChannel](02-vlans-layer2-etherchannel.md)
+- [IP Addressing, Layer 3 EtherChannel and HSRP](03-ip-addressing-layer3-etherchannel-hsrp.md)
+- [Rapid Spanning Tree Protocol](04-rapid-spanning-tree-protocol.md)
+- [Network Services and Management](06-network-services-and-management.md)
 
 ## Reference
 
