@@ -334,12 +334,8 @@ RSA keys must be generated on each device using the largest modulus supported by
 The Cisco IOS command syntax is:
 
 ```cisco
-crypto key generate rsa modulus <modulus-size>
+crypto key generate rsa modulus 4096
 ```
-
-Replace `<modulus-size>` with the supported modulus value.
-
-The maximum supported value must be determined on the actual device. It should not be assumed without testing.
 
 Verify the generated RSA key and its modulus with:
 
