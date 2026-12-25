@@ -12,8 +12,8 @@ This phase provides a consistent baseline for device identification, privileged 
 The following requirements were implemented across all routers and switches:
 
 - Configure the appropriate hostname on each device.
-- Configure the privileged EXEC password using Type 9 hashing when supported, otherwise Type 5.
-- Create the local user account `cisco` with the specified secret, using Type 9 hashing when supported, otherwise Type 5.
+- Configure the privileged EXEC password using Type 9 scrypt hashing where supported, otherwise Type 5.
+- Create the local user account `cisco` using Type 9 scrypt hashing where supported, otherwise Type 5.
 - Configure console authentication using the local user database.
 - Set a 30-minute console inactivity timeout.
 - Enable synchronous logging on the console line.
@@ -31,25 +31,27 @@ The hostname identifies the device in the Cisco IOS command-line interface and i
 
 ## 2. Enable Secret Configuration
 
-Configure the privileged EXEC mode password:
+Configure the privileged EXEC password using the scrypt hashing algorithm:
 
 ```cisco
-enable secret jeremysitlab
+enable algorithm-type scrypt secret jeremysitlab
 ```
 
-The device uses Type 9 hashing (scrypt) when supported by the platform. Otherwise, Type 5 hashing is used.
+This command explicitly requests Type 9 scrypt hashing for the enable secret.
 
-The resulting hash is stored in the running configuration rather than the plaintext password.
+On platforms that do not support this command or hashing algorithm, Type 5 hashing is used as the alternative, according to the original lab requirements.
 
 ## 3. Local User Authentication
 
 Create the local user account used for device authentication:
 
 ```cisco
-username cisco secret ccna
+username cisco algorithm-type scrypt secret ccna
 ```
 
-As with the enable secret, Type 9 hashing is used when supported; otherwise, Type 5 hashing is used.
+The `algorithm-type scrypt` keyword explicitly requests Type 9 hashing for the local user's secret.
+
+Where Type 9 is not supported by the simulated device platform, Type 5 hashing is used as the alternative.
 
 The local account is subsequently used for console authentication.
 
@@ -72,7 +74,7 @@ Configuration details:
 
 ## 5. Verification
 
-The following commands can be used to inspect the initial device configuration:
+The following commands can be used to inspect the initial device configuration.
 
 ### Device Identity
 
@@ -91,7 +93,12 @@ show running-config | include username
 
 Verify that the enable secret and local user account are configured.
 
-The displayed values are password hashes, not plaintext credentials.
+The running configuration displays the stored password hashes rather than the original plaintext passwords.
+
+Check the hash type:
+
+- Type 9: scrypt.
+- Type 5: MD5-based password hash.
 
 ### Console Configuration
 
@@ -115,7 +122,9 @@ The exported device configurations provide configuration evidence for the implem
 
 The initial device configuration provides a consistent authentication and management baseline across the network infrastructure.
 
-Password hashing was configured according to the capabilities of the simulated device platform.
+Type 9 scrypt hashing was explicitly requested through the `algorithm-type scrypt` keyword for both the privileged EXEC secret and the local user secret.
+
+Where the simulated device platform did not support Type 9 hashing, Type 5 was used as the alternative.
 
 The 30-minute inactivity timeout applies to the console line, as specified in the original laboratory requirements.
 
