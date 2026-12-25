@@ -96,6 +96,33 @@ show logging
 - Cisco Packet Tracer
 - Cisco IOS command-line interface
 
+## Configuration Export and Operational Verification Notes
+
+The exported running-configuration files do not display the following configuration commands:
+
+- `vtp mode client`
+- `logging buffered 8192`
+
+However, these settings were configured during the laboratory implementation and were independently checked using operational verification commands.
+
+### VTP Operating Mode
+
+The `show vtp status` output collected from the Access switches reports:
+
+- VTP version 2.
+- VTP domain name: `JeremysITLab`.
+- VTP operating mode: Client.
+
+This operational output provides evidence of the VTP mode observed on the devices, despite the absence of the `vtp mode client` command in the exported running configurations.
+
+### Local Syslog Buffer
+
+The `show logging` output collected from the Access switches reports a local logging buffer size of 8192 bytes.
+
+This provides operational evidence of the configured buffer size, despite the absence of the `logging buffered 8192` command in the exported running configurations.
+
+The original configuration exports have been retained without manual modification. Operational verification screenshots are included to document the observed device state and provide additional evidence where the exported configurations do not display these settings.
+
 ## Related Documentation
 
 - [Main Project README](../../README.md)
