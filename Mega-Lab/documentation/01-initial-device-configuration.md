@@ -3,29 +3,31 @@
 
 ## Overview
 
-The initial configuration establishes the basic identity and access security settings on all routers and switches in the network infrastructure.
+The initial configuration establishes the basic identity and access security settings across all routers and switches in the Enterprise Network Mega Lab.
 
-This phase prepares network devices for subsequent configuration and management activities.
+This phase provides a consistent baseline for device identification, privileged access and local console authentication before implementing the remaining network technologies.
 
 ## Configuration Objectives
 
 The following requirements were implemented across all routers and switches:
 
 - Configure the appropriate hostname on each device.
-- Configure the privileged EXEC mode password.
-- Create a local user account for authentication.
-- Configure console access using local user authentication.
+- Configure the privileged EXEC password using Type 9 hashing when supported, otherwise Type 5.
+- Create the local user account `cisco` with the specified secret, using Type 9 hashing when supported, otherwise Type 5.
+- Configure console authentication using the local user database.
 - Set a 30-minute console inactivity timeout.
 - Enable synchronous logging on the console line.
 
 ## 1. Hostname Configuration
 
-Each router and switch was assigned its appropriate hostname according to the network topology.
+Each router and switch was assigned a hostname according to its role in the network topology.
 
 ```cisco
 configure terminal
 hostname DEVICE-NAME
 ```
+
+The hostname identifies the device in the Cisco IOS command-line interface and in configuration outputs.
 
 ## 2. Enable Secret Configuration
 
@@ -35,7 +37,9 @@ Configure the privileged EXEC mode password:
 enable secret jeremysitlab
 ```
 
-Use Type 9 hashing (scrypt) when supported by the device. Otherwise, use Type 5 hashing.
+The device uses Type 9 hashing (scrypt) when supported by the platform. Otherwise, Type 5 hashing is used.
+
+The resulting hash is stored in the running configuration rather than the plaintext password.
 
 ## 3. Local User Authentication
 
@@ -45,7 +49,9 @@ Create the local user account used for device authentication:
 username cisco secret ccna
 ```
 
-Use Type 9 hashing when supported; otherwise, use Type 5 hashing.
+As with the enable secret, Type 9 hashing is used when supported; otherwise, Type 5 hashing is used.
+
+The local account is subsequently used for console authentication.
 
 ## 4. Console Line Configuration
 
@@ -66,24 +72,44 @@ Configuration details:
 
 ## 5. Verification
 
-The following commands can be used to inspect the configuration:
+The following commands can be used to inspect the initial device configuration:
+
+### Device Identity
 
 ```cisco
-show running-config
-show running-config | section line con 0
 show running-config | include hostname
-show running-config | include username
-show running-config | include enable secret
 ```
 
-Verify that:
+Verify that the hostname matches the device's assigned role in the network topology.
 
-- Each device has the appropriate hostname.
-- The enable secret is configured.
-- The local user account exists.
-- Console authentication uses the local database.
-- The inactivity timeout is set to 30 minutes.
-- Synchronous logging is enabled.
+### Privileged EXEC and Local User Credentials
+
+```cisco
+show running-config | include enable secret
+show running-config | include username
+```
+
+Verify that the enable secret and local user account are configured.
+
+The displayed values are password hashes, not plaintext credentials.
+
+### Console Configuration
+
+```cisco
+show running-config | section line con 0
+```
+
+Verify that the console configuration includes:
+
+- `login local`
+- `exec-timeout 30 0`
+- `logging synchronous`
+
+### Verification Scope
+
+The initial configuration requirements apply to all routers and switches in the laboratory.
+
+The exported device configurations provide configuration evidence for the implemented settings.
 
 ## Implementation Notes
 
@@ -91,7 +117,17 @@ The initial device configuration provides a consistent authentication and manage
 
 Password hashing was configured according to the capabilities of the simulated device platform.
 
+The 30-minute inactivity timeout applies to the console line, as specified in the original laboratory requirements.
+
+## Related Documentation
+
+- [Main Project README](../README.md)
+- [Device Configurations](../configurations/README.md)
+- [Core Switch Configurations](../configurations/core/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+- [Access Switch Configurations](../configurations/access/README.md)
+- [Verification Evidence Index](../evidence/README.md)
+
 ## Reference
 
 Original laboratory: Jeremy's IT Lab – CCNA MEGA Lab.
-
