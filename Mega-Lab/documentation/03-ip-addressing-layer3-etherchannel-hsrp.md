@@ -9,6 +9,24 @@ The Core and Distribution multilayer switches provide Layer 3 forwarding and int
 
 The Distribution switches also relay DHCP requests to R1, which provides the DHCP services for the network.
 
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [Router R1 IP Configuration](#1-router-r1-ip-configuration) | Router interface addressing |
+| [IPv4 Routing on Multilayer Switches](#2-ipv4-routing-on-multilayer-switches) | Layer 3 forwarding configuration |
+| [Layer 3 EtherChannel](#3-layer-3-etherchannel--csw1-and-csw2) | Core switch routed EtherChannel |
+| [Core Switch IP Addressing](#4-core-switch-ip-addressing) | Core network addressing |
+| [Distribution Switch IP Addressing](#5-distribution-switch-ip-addressing) | Distribution network addressing |
+| [Server IP Addressing](#6-server-ip-addressing) | Server network configuration |
+| [Access Switch Management IP Addressing](#7-access-switch-management-ip-addressing) | Management VLAN addressing |
+| [DHCP Relay Configuration](#8-dhcp-relay-configuration) | Centralized DHCP forwarding |
+| [HSRP Gateway Redundancy](#9-hsrpv2-gateway-redundancy) | Virtual gateways and redundancy |
+| [Unused Interface Shutdown](#10-unused-interface-shutdown) | Administrative shutdown of unused ports |
+| [Verification](#11-verification) | Verification commands and objectives |
+| [Implementation Notes](#implementation-notes) | Network design and redundancy considerations |
+| [Related Documentation](#related-documentation) | Project documentation and configurations |
+
 ## Configuration Objectives
 
 The following technologies and configurations are covered:
