@@ -5,10 +5,13 @@ This directory contains verification screenshots documenting Layer 2 security fe
 
 ## DHCP Snooping
 
-The following screenshots document DHCP Snooping configuration and operational status:
+### ASW-A1
 
-- `ASW-A1-dhcp-snooping.png`
-- `ASW-B1-dhcp-snooping.png`
+![ASW-A1 DHCP Snooping Verification](ASW-A1-dhcp-snooping.png)
+
+### ASW-B1
+
+![ASW-B1 DHCP Snooping Verification](ASW-B1-dhcp-snooping.png)
 
 The verification includes:
 - DHCP Snooping global and VLAN configuration.
@@ -17,10 +20,13 @@ The verification includes:
 
 ## Dynamic ARP Inspection (DAI)
 
-The following screenshots document Dynamic ARP Inspection configuration and operational status:
+### ASW-A1
 
-- `ASW-A1-dai-verification.png`
-- `ASW-B1-dai-verification.png`
+![ASW-A1 DAI Verification](ASW-A1-dai-verification.png)
+
+### ASW-B1
+
+![ASW-B1 DAI Verification](ASW-B1-dai-verification.png)
 
 The verification includes:
 - DAI enabled VLANs.
