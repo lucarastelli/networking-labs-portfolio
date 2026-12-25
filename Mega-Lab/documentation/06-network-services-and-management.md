@@ -468,68 +468,52 @@ ip route 0.0.0.0 0.0.0.0 203.0.113.1
 ip route 0.0.0.0 0.0.0.0 203.0.113.5 2
 ```
 
-The primary route has an administrative distance of 1. The floating route has an administrative distance of 2 and is intended to become active when the primary route is unavailable.
+The primary route has an administrative distance of 1. The floating route has an administrative distance of 2 and becomes active when the primary route is no longer available.
 
-OSPF uses `default-information originate` to advertise the default route to the internal network.
+OSPF is configured with `default-information originate` to advertise the default route to the internal network.
 
-The lab includes a procedure to test Internet link redundancy by temporarily disabling R1's primary Internet interface.
+#### Operational Failover Test
 
-The primary interface is:
+The WAN failover test was performed on R1 in Cisco Packet Tracer by temporarily disabling the primary WAN interface:
 
 `GigabitEthernet0/0/0`
 
-Before testing, verify the active default route:
+The following checks were performed:
+
+1. **Initial state:** Verified that the primary default route via `203.0.113.1` was active with an administrative distance of 1.
+2. **Failover:** Disabled the primary WAN interface and verified that the floating static route via `203.0.113.5` became active with an administrative distance of 2.
+3. **Backup connectivity:** Verified connectivity through the secondary WAN path by successfully pinging `203.0.113.5` and `jeremysitlab.com`.
+4. **Primary route restoration:** Re-enabled the primary WAN interface and verified that the primary default route via `203.0.113.1` was restored.
+
+The following commands were used during verification:
 
 ```cisco
 show ip route 0.0.0.0
-```
-
-Temporarily disable the primary interface:
-
-```cisco
-configure terminal
-interface GigabitEthernet0/0/0
- shutdown
-end
-```
-
-In the Packet Tracer lab procedure, the OSPF `default-information originate` command must be removed and reconfigured during the failover test to update the advertised default route.
-
-Check whether the floating route becomes active:
-
-```cisco
-show ip route 0.0.0.0
-```
-
-Test connectivity while the backup route is active:
-
-```cisco
+show ip interface brief
+ping 203.0.113.5
 ping jeremysitlab.com
 ```
 
-Restore the primary interface after testing:
+**Verification Result:** WAN failover and primary route restoration were successfully verified on R1 within the simulated environment.
 
-```cisco
-configure terminal
-interface GigabitEthernet0/0/0
- no shutdown
-end
-```
+#### OSPF Default Route Propagation
 
-Reapply the OSPF default route advertisement as required, then verify that the primary default route becomes active again.
+Although OSPF is configured with `default-information originate`, propagation of the default route to internal Core and Distribution switches was not independently verified during the WAN failover test.
 
-### WAN Failover Evidence Requirements
+Therefore, the test results confirm static route failover and connectivity on R1, but do not establish end-to-end OSPF default route propagation during the failover event.
 
-To document successful failover, collect operational evidence showing:
+### WAN Failover Evidence
 
-1. The primary default route active before the test.
-2. The floating default route via `203.0.113.5` active after disabling the primary WAN interface.
-3. Successful connectivity while using the backup route.
-4. The primary default route active again after restoring the primary interface.
+Screenshots documenting the operational test are available in the following evidence directory:
 
-If OSPF default-route propagation is part of the verification scope, also capture the routing table of at least one internal Core or Distribution switch during the test.
+[WAN Failover Verification Evidence](../evidence/wan-failover/README.md)
 
-The presence of primary and floating static default routes documents the intended WAN redundancy design. **Successful failover must not be claimed until the operational test has been completed and verified.**
+The evidence includes:
+
+- Primary default route before failover.
+- Secondary default route active during failover.
+- Successful connectivity through the backup WAN path.
+- Primary default route restored after re-enabling the primary interface.
 
 ## 11. LLDP Configuration
 
