@@ -3,35 +3,36 @@
 
 ## Overview
 
-This section covers IPv4 addressing, Layer 3 switching and first-hop redundancy across the enterprise network.
+This section documents IPv4 addressing, Layer 3 switching, DHCP relay and first-hop redundancy across the enterprise network.
 
-The infrastructure uses multilayer switches to provide inter-VLAN routing and HSRPv2 to maintain gateway availability in both office environments.
+The Core and Distribution multilayer switches provide Layer 3 forwarding and inter-VLAN routing. A Layer 3 EtherChannel connects CSW1 and CSW2 using PAgP, while HSRPv2 provides redundant default gateways across both office environments.
 
-A Layer 3 EtherChannel connects the two core switches, providing redundant connectivity between them.
+The Distribution switches also relay DHCP requests to R1, which provides the DHCP services for the network.
 
 ## Configuration Objectives
 
 The following technologies and configurations are covered:
 
-- IPv4 interface addressing.
+- IPv4 interface addressing and subnetting.
 - Loopback interface configuration.
-- Layer 3 EtherChannel.
 - IPv4 routing on multilayer switches.
+- Layer 3 EtherChannel using PAgP.
+- DHCP relay using `ip helper-address`.
 - Management VLAN addressing.
 - HSRPv2 gateway redundancy.
-- Active and Standby router configuration.
+- HSRP Active and Standby role assignment.
 - Interface shutdown for unused ports.
 
 ## 1. Router R1 IP Configuration
 
-Configure the following interfaces on R1:
+The following IPv4 addresses are configured on R1:
 
 | Interface | IP Address | Configuration |
 |---|---|---|
-| G0/0/0 | DHCP | DHCP client |
-| G0/1/0 | DHCP | DHCP client |
-| G0/0 | 10.0.0.33/30 | Static |
-| G0/1 | 10.0.0.37/30 | Static |
+| GigabitEthernet0/0 | 10.0.0.33/30 | Static |
+| GigabitEthernet0/1 | 10.0.0.37/30 | Static |
+| GigabitEthernet0/0/0 | DHCP | DHCP client |
+| GigabitEthernet0/1/0 | DHCP | DHCP client |
 | Loopback0 | 10.0.0.76/32 | Static |
 
 Example configuration:
@@ -49,38 +50,41 @@ interface Loopback0
  ip address 10.0.0.76 255.255.255.255
 ```
 
-The two Internet-facing interfaces must be configured as DHCP clients.
+The two Internet-facing interfaces are configured as DHCP clients.
 
 ## 2. IPv4 Routing on Multilayer Switches
 
-Enable IPv4 routing on all Core and Distribution switches.
+IPv4 routing must be enabled on all Core and Distribution switches.
 
 ```cisco
 ip routing
 ```
 
-This enables Layer 3 forwarding between VLANs and routed interfaces.
+This enables Layer 3 forwarding between VLAN interfaces and routed physical or logical interfaces.
 
 ## 3. Layer 3 EtherChannel – CSW1 and CSW2
 
-Configure a Layer 3 EtherChannel between the two Core switches.
+A Layer 3 EtherChannel connects CSW1 and CSW2.
 
-Requirements:
+The implementation uses:
 
-- PortChannel1.
-- Cisco-proprietary PAgP protocol.
-- Both switches must actively negotiate EtherChannel formation.
-- Configure the PortChannel as a routed interface.
+- Port-channel1.
+- PAgP (Port Aggregation Protocol).
+- `desirable` negotiation mode on both switches.
+- Routed physical member interfaces.
+- A routed Port-channel interface.
+
+### EtherChannel Addressing
 
 | Device | Interface | IP Address |
 |---|---|---|
-| CSW1 | PortChannel1 | 10.0.0.41/30 |
-| CSW2 | PortChannel1 | 10.0.0.42/30 |
+| CSW1 | Port-channel1 | 10.0.0.41/30 |
+| CSW2 | Port-channel1 | 10.0.0.42/30 |
 
-Example configuration:
+### Configuration Example – CSW1
 
 ```cisco
-interface range GigabitEthernet1/0/1-2
+interface range GigabitEthernet1/0/2-3
  no switchport
  channel-group 1 mode desirable
 
@@ -90,162 +94,235 @@ interface Port-channel1
  no shutdown
 ```
 
-The IP address on CSW2 must be configured as `10.0.0.42/30`.
+### Configuration Example – CSW2
+
+```cisco
+interface range GigabitEthernet1/0/2-3
+ no switchport
+ channel-group 1 mode desirable
+
+interface Port-channel1
+ no switchport
+ ip address 10.0.0.42 255.255.255.252
+ no shutdown
+```
+
+Both switches use PAgP desirable mode to actively negotiate EtherChannel formation.
+
+The physical member interfaces are configured as routed ports using `no switchport`. The IP address is assigned to the logical Port-channel interface.
 
 ## 4. Core Switch IP Addressing
 
-Configure the following addresses on the Core switches.
+The following addresses are configured on the Core switches.
 
 ### CSW1
 
 | Interface | IP Address |
 |---|---|
-| G1/0/1 | 10.0.0.34/30 |
-| G1/1/1 | 10.0.0.45/30 |
-| G1/1/2 | 10.0.0.49/30 |
-| G1/1/3 | 10.0.0.53/30 |
-| G1/1/4 | 10.0.0.57/30 |
+| GigabitEthernet1/0/1 | 10.0.0.34/30 |
+| Port-channel1 | 10.0.0.41/30 |
+| GigabitEthernet1/1/1 | 10.0.0.45/30 |
+| GigabitEthernet1/1/2 | 10.0.0.49/30 |
+| GigabitEthernet1/1/3 | 10.0.0.53/30 |
+| GigabitEthernet1/1/4 | 10.0.0.57/30 |
 | Loopback0 | 10.0.0.77/32 |
 
 ### CSW2
 
 | Interface | IP Address |
 |---|---|
-| G1/0/1 | 10.0.0.38/30 |
-| G1/1/1 | 10.0.0.61/30 |
-| G1/1/2 | 10.0.0.65/30 |
-| G1/1/3 | 10.0.0.69/30 |
-| G1/1/4 | 10.0.0.73/30 |
+| GigabitEthernet1/0/1 | 10.0.0.38/30 |
+| Port-channel1 | 10.0.0.42/30 |
+| GigabitEthernet1/1/1 | 10.0.0.61/30 |
+| GigabitEthernet1/1/2 | 10.0.0.65/30 |
+| GigabitEthernet1/1/3 | 10.0.0.69/30 |
+| GigabitEthernet1/1/4 | 10.0.0.73/30 |
 | Loopback0 | 10.0.0.78/32 |
-
-Disable all unused interfaces on both Core switches.
 
 ## 5. Distribution Switch IP Addressing
 
-Configure the following routed interface addresses and loopbacks.
+The following addresses are configured on the Distribution switches.
 
 ### Office A
 
 | Device | Interface | IP Address |
 |---|---|---|
-| DSW-A1 | G1/1/1 | 10.0.0.46/30 |
-| DSW-A1 | G1/1/2 | 10.0.0.62/30 |
+| DSW-A1 | GigabitEthernet1/1/1 | 10.0.0.46/30 |
+| DSW-A1 | GigabitEthernet1/1/2 | 10.0.0.62/30 |
 | DSW-A1 | Loopback0 | 10.0.0.79/32 |
-| DSW-A2 | G1/1/1 | 10.0.0.50/30 |
-| DSW-A2 | G1/1/2 | 10.0.0.66/30 |
+| DSW-A2 | GigabitEthernet1/1/1 | 10.0.0.50/30 |
+| DSW-A2 | GigabitEthernet1/1/2 | 10.0.0.66/30 |
 | DSW-A2 | Loopback0 | 10.0.0.80/32 |
 
 ### Office B
 
 | Device | Interface | IP Address |
 |---|---|---|
-| DSW-B1 | G1/1/1 | 10.0.0.54/30 |
-| DSW-B1 | G1/1/2 | 10.0.0.70/30 |
+| DSW-B1 | GigabitEthernet1/1/1 | 10.0.0.54/30 |
+| DSW-B1 | GigabitEthernet1/1/2 | 10.0.0.70/30 |
 | DSW-B1 | Loopback0 | 10.0.0.81/32 |
-| DSW-B2 | G1/1/1 | 10.0.0.58/30 |
-| DSW-B2 | G1/1/2 | 10.0.0.74/30 |
+| DSW-B2 | GigabitEthernet1/1/1 | 10.0.0.58/30 |
+| DSW-B2 | GigabitEthernet1/1/2 | 10.0.0.74/30 |
 | DSW-B2 | Loopback0 | 10.0.0.82/32 |
 
-Disable all unused interfaces on Distribution switches.
+## 6. Server IP Addressing
 
-## 6. Server IP Configuration
-
-Configure SRV1 with the following static IPv4 settings:
+SRV1 uses the following static IPv4 configuration:
 
 | Parameter | Value |
 |---|---|
-| IPv4 Address | 10.5.0.4 |
+| IP Address | 10.5.0.4 |
 | Subnet Mask | 255.255.255.0 |
 | Default Gateway | 10.5.0.1 |
 
-## 7. Access Switch Management IP Configuration
+The default gateway is the HSRPv2 virtual IP address for Office B's Server VLAN (VLAN 30).
 
-Configure the management SVI on VLAN 99 for each Access switch.
+## 7. Access Switch Management IP Addressing
 
-| Device | Management IP | Subnet |
-|---|---|---|
-| ASW-A1 | 10.0.0.4 | 10.0.0.0/28 |
-| ASW-A2 | 10.0.0.5 | 10.0.0.0/28 |
-| ASW-A3 | 10.0.0.6 | 10.0.0.0/28 |
-| ASW-B1 | 10.0.0.20 | 10.0.0.16/28 |
-| ASW-B2 | 10.0.0.21 | 10.0.0.16/28 |
-| ASW-B3 | 10.0.0.22 | 10.0.0.16/28 |
-
-Configure the appropriate subnet's first usable address as the default gateway.
-
-## 8. HSRPv2 Configuration
-
-Configure HSRPv2 on the Distribution switches to provide redundant default gateways for the VLANs in both offices.
-
-The HSRP Active router must have its priority increased by 5 above the default priority, and preemption must be enabled.
+Each Access switch uses a management SVI in VLAN 99.
 
 ### Office A
 
-| VLAN | Subnet | VIP | DSW-A1 | DSW-A2 | Active |
-|---|---|---|---|---|---|
-| 99 – Management | 10.0.0.0/28 | 10.0.0.1 | 10.0.0.2 | 10.0.0.3 | DSW-A1 |
-| 10 – PCs | 10.1.0.0/24 | 10.1.0.1 | 10.1.0.2 | 10.1.0.3 | DSW-A1 |
-| 20 – Phones | 10.2.0.0/24 | 10.2.0.1 | 10.2.0.2 | 10.2.0.3 | DSW-A2 |
-| 40 – Wi-Fi | 10.6.0.0/24 | 10.6.0.1 | 10.6.0.2 | 10.6.0.3 | DSW-A2 |
-
-HSRP groups:
-
-- VLAN 99: Group 1.
-- VLAN 10: Group 2.
-- VLAN 20: Group 3.
-- VLAN 40: Group 4.
+| Device | VLAN | Management IP | Default Gateway |
+|---|---:|---|---|
+| ASW-A1 | 99 | 10.0.0.4/28 | 10.0.0.1 |
+| ASW-A2 | 99 | 10.0.0.5/28 | 10.0.0.1 |
+| ASW-A3 | 99 | 10.0.0.6/28 | 10.0.0.1 |
 
 ### Office B
 
-| VLAN | Subnet | VIP | DSW-B1 | DSW-B2 | Active |
-|---|---|---|---|---|---|
-| 99 – Management | 10.0.0.16/28 | 10.0.0.17 | 10.0.0.18 | 10.0.0.19 | DSW-B1 |
-| 10 – PCs | 10.3.0.0/24 | 10.3.0.1 | 10.3.0.2 | 10.3.0.3 | DSW-B1 |
-| 20 – Phones | 10.4.0.0/24 | 10.4.0.1 | 10.4.0.2 | 10.4.0.3 | DSW-B2 |
-| 30 – Servers | 10.5.0.0/24 | 10.5.0.1 | 10.5.0.2 | 10.5.0.3 | DSW-B2 |
+| Device | VLAN | Management IP | Default Gateway |
+|---|---:|---|---|
+| ASW-B1 | 99 | 10.0.0.20/28 | 10.0.0.17 |
+| ASW-B2 | 99 | 10.0.0.21/28 | 10.0.0.17 |
+| ASW-B3 | 99 | 10.0.0.22/28 | 10.0.0.17 |
 
-HSRP groups:
+The default gateways are the HSRPv2 virtual IP addresses configured on the respective Distribution switches.
 
-- VLAN 99: Group 1.
-- VLAN 10: Group 2.
-- VLAN 20: Group 3.
-- VLAN 30: Group 4.
+## 8. DHCP Relay Configuration
 
-## Verification
+R1 provides DHCP services for the network. The Distribution switches relay DHCP requests from their VLAN interfaces to R1.
 
-The following commands can be used to verify IPv4 addressing, Layer 3 connectivity and HSRP operation:
+The configured DHCP relay destination is R1's Loopback0 address:
+
+```cisco
+ip helper-address 10.0.0.76
+```
+
+This command is configured on the relevant VLAN interfaces of the Distribution switches.
+
+The relay function allows clients in different VLANs to reach the centralized DHCP server without requiring a separate DHCP server in each subnet.
+
+## 9. HSRPv2 Gateway Redundancy
+
+HSRPv2 provides first-hop redundancy by presenting a virtual IP address to devices in each subnet.
+
+The two Distribution switches in each office share gateway responsibilities. One switch operates as the HSRP Active device, while the other remains Standby.
+
+The Active device is configured with a priority of 105, five points above the default priority of 100, and preemption is enabled. The Standby device retains the default priority of 100.
+
+### Office A – HSRP Configuration
+
+| VLAN | Subnet | HSRP Group | Virtual IP | DSW-A1 | DSW-A2 | Active |
+|---|---|---:|---|---|---|---|
+| 99 – Management | 10.0.0.0/28 | 1 | 10.0.0.1 | 10.0.0.2 | 10.0.0.3 | DSW-A1 |
+| 10 – PCs | 10.1.0.0/24 | 2 | 10.1.0.1 | 10.1.0.2 | 10.1.0.3 | DSW-A1 |
+| 20 – Phones | 10.2.0.0/24 | 3 | 10.2.0.1 | 10.2.0.2 | 10.2.0.3 | DSW-A2 |
+| 40 – Wi-Fi | 10.6.0.0/24 | 4 | 10.6.0.1 | 10.6.0.2 | 10.6.0.3 | DSW-A2 |
+
+### Office B – HSRP Configuration
+
+| VLAN | Subnet | HSRP Group | Virtual IP | DSW-B1 | DSW-B2 | Active |
+|---|---|---:|---|---|---|---|
+| 99 – Management | 10.0.0.16/28 | 1 | 10.0.0.17 | 10.0.0.18 | 10.0.0.19 | DSW-B1 |
+| 10 – PCs | 10.3.0.0/24 | 2 | 10.3.0.1 | 10.3.0.2 | 10.3.0.3 | DSW-B1 |
+| 20 – Phones | 10.4.0.0/24 | 3 | 10.4.0.1 | 10.4.0.2 | 10.4.0.3 | DSW-B2 |
+| 30 – Servers | 10.5.0.0/24 | 4 | 10.5.0.1 | 10.5.0.2 | 10.5.0.3 | DSW-B2 |
+
+### HSRP Role Distribution
+
+The Active gateway role is intentionally distributed between the two Distribution switches in each office:
+
+- DSW-A1 and DSW-B1 are Active for Management and PC VLANs.
+- DSW-A2 and DSW-B2 are Active for Phone and Wi-Fi/Server VLANs.
+
+This arrangement distributes default-gateway responsibilities across the redundant Distribution switches.
+
+The corresponding Rapid PVST+ Root Bridge placement is documented separately in [04 – Rapid Spanning Tree Protocol](04-rapid-spanning-tree-protocol.md).
+
+## 10. Unused Interface Shutdown
+
+Unused physical interfaces on the Core and Distribution switches are administratively disabled.
+
+```cisco
+interface GigabitEthernet1/0/24
+ shutdown
+```
+
+The actual interfaces selected for shutdown depend on each device's topology and port assignments.
+
+This reduces the risk of unauthorized devices connecting through unused switch ports.
+
+## 11. Verification
+
+The following Cisco IOS commands can be used to verify IPv4 addressing, Layer 3 connectivity, EtherChannel formation and HSRP operation.
+
+### IPv4 Addressing and Routing
 
 ```cisco
 show ip interface brief
 show ip route
-show etherchannel summary
-show standby brief
-show standby
 show running-config
 ```
 
-Verification objectives:
+### Layer 3 EtherChannel
+
+```cisco
+show etherchannel summary
+show pagp neighbor
+```
+
+### HSRPv2
+
+```cisco
+show standby brief
+show standby
+```
+
+### Verification Objectives
 
 - Confirm interface IP addressing and operational status.
-- Verify loopback interface configuration.
-- Confirm Layer 3 EtherChannel formation.
+- Verify Loopback interface configuration.
+- Confirm IPv4 routing is enabled.
+- Verify Layer 3 EtherChannel formation and PAgP negotiation.
 - Check routed connectivity between Core and Distribution switches.
 - Verify HSRPv2 group membership.
-- Confirm the expected Active and Standby routers.
+- Confirm the expected Active and Standby devices.
 - Check virtual IP addresses and configured priorities.
+- Confirm DHCP relay configuration on the relevant VLAN interfaces.
+
+These commands provide configuration and operational checks. Successful command output should be evaluated separately from the presence of configuration statements in running-config files.
 
 ## Implementation Notes
 
 The network uses HSRPv2 to provide redundant default gateways across both office environments.
 
-The Active gateway distribution is intentionally balanced between the two Distribution switches:
+The Layer 3 EtherChannel between CSW1 and CSW2 aggregates two routed physical links into a single logical interface using PAgP.
 
-- DSW-A1 and DSW-B1 are Active for Management and PC VLANs.
-- DSW-A2 and DSW-B2 are Active for Phone and Wi-Fi/Server VLANs.
+DHCP relay is configured on the Distribution switch VLAN interfaces, forwarding client requests to R1 at 10.0.0.76.
 
-This arrangement distributes gateway responsibilities across the redundant Distribution switches.
+HSRP gateway responsibilities are balanced between the Distribution switches. Rapid PVST+ Root Bridge placement is addressed in the following documentation section to align Layer 2 and Layer 3 forwarding paths.
+
+## Related Documentation
+
+- [Project Overview](../README.md)
+- [VLANs, Layer 2 Switching and EtherChannel](02-vlans-layer2-etherchannel.md)
+- [Rapid Spanning Tree Protocol](04-rapid-spanning-tree-protocol.md)
+- [Static and Dynamic Routing](05-ospf-and-static-routing.md)
+- [Core Switch Configurations](../configurations/core/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+- [Network Configuration Index](../configurations/README.md)
 
 ## Reference
 
 Original laboratory: Jeremy's IT Lab – CCNA MEGA Lab.
-
