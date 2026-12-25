@@ -13,7 +13,7 @@ The documentation is organized into nine sections, covering the initial device c
 | 02 | VLANs, Layer 2 and EtherChannel | [02 – VLANs, Layer 2 and EtherChannel](02-vlans-layer2-etherchannel.md) |
 | 03 | IP Addressing, Layer 3 EtherChannel and HSRP | [03 – IP Addressing, Layer 3 EtherChannel and HSRP](03-ip-addressing-layer3-etherchannel-hsrp.md) |
 | 04 | Rapid Spanning Tree Protocol | [04 – Rapid Spanning Tree Protocol](04-rapid-spanning-tree-protocol.md) |
-| 05 | Static and Dynamic Routing | [05 – Static and Dynamic Routing](05-static-and-dynamic-routing.md) |
+| 05 | Static and Dynamic Routing | [05 – Static and Dynamic Routing](05-ospf-and-static-routing.md) |
 | 06 | Network Services and Management | [06 – Network Services and Management](06-network-services-and-management.md) |
 | 07 | Network Security | [07 – Network Security](07-network-security.md) |
 | 08 | IPv6 Addressing and Static Routing | [08 – IPv6 Addressing and Static Routing](08-ipv6.md) |
