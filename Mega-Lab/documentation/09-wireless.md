@@ -1,5 +1,5 @@
 
- # 09 – Wireless LAN and WLC Configuration
+# 09 – Wireless LAN and WLC Configuration
 
 ## Overview
 
@@ -10,6 +10,19 @@ The wireless infrastructure provides connectivity for wireless clients across th
 WLC1 centrally manages the wireless access points and controls WLAN configuration, authentication and wireless network access.
 
 The wireless infrastructure is deployed in Office A and Office B.
+
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [WLC Management](#1-wireless-lan-controller-management) | Controller management access |
+| [Dynamic Interface](#2-dynamic-interface-configuration) | Wi-Fi VLAN and IP addressing |
+| [WLAN Configuration](#3-wlan-configuration) | WLAN profile and SSID |
+| [Wireless Security](#4-wireless-security-configuration) | WPA2-PSK and AES |
+| [LWAP Association](#5-lightweight-access-point-association) | Access Point deployment |
+| [Verification](#verification) | Configuration and operational checks |
+| [Implementation Notes](#implementation-notes) | Design considerations and limitations |
+| [Related Documentation](#related-documentation) | Project documentation and configurations |
 
 ## Configuration Objectives
 
@@ -60,11 +73,13 @@ The interface connects the wireless WLAN to VLAN 40.
 
 The dynamic interface provides the Layer 3 connectivity required for the wireless client network.
 
-**IP Addressing Note:**
+### IP Addressing Note
 
-The WLC dynamic interface uses 10.6.0.4.
+The WLC dynamic interface uses `10.6.0.4`.
 
-The original MEGA Lab video shows 10.6.0.2, but this address is already assigned to DSW-A1's VLAN 40 interface. Using 10.6.0.4 avoids an IP address conflict.
+The original MEGA Lab video shows `10.6.0.2`, but this address is already assigned to DSW-A1's VLAN 40 interface.
+
+Using `10.6.0.4` avoids an IP address conflict.
 
 ## 3. WLAN Configuration
 
@@ -108,11 +123,11 @@ Two Lightweight Wireless Access Points are deployed across the enterprise networ
 | LWAP1 | Office A | WLC1 |
 | LWAP2 | Office B | WLC1 |
 
-Both access points operate in lightweight mode and are centrally managed by WLC1.
+Both access points operate in lightweight mode and are designed to be centrally managed by WLC1.
 
 FlexConnect is not used in this implementation.
 
-The controller is responsible for managing the wireless access points and their associated WLAN configuration.
+The controller manages the wireless access points and distributes the configured WLAN settings.
 
 ## Verification
 
@@ -140,6 +155,12 @@ The following checks are used to verify the wireless infrastructure.
 - Check wireless association and authentication where supported.
 - Test client IP address assignment and network connectivity where supported by Packet Tracer.
 
+### Verification Scope
+
+WLC configuration, WLAN settings, security parameters and LWAP association should be considered separate verification objectives.
+
+Successful access point association does not, by itself, prove that wireless clients can obtain DHCP addresses or communicate across the network.
+
 ## Implementation Notes
 
 The wireless infrastructure uses centralized management through WLC1.
@@ -150,6 +171,10 @@ The dynamic interface connects the WLAN to the appropriate VLAN and provides the
 
 WPA2-PSK with AES encryption provides wireless network security.
 
+### IP Addressing Consideration
+
+The WLC dynamic interface uses `10.6.0.4` instead of `10.6.0.2` to avoid conflicting with the existing DSW-A1 VLAN 40 interface address.
+
 ### Cisco Packet Tracer Limitations
 
 This laboratory was implemented using Cisco Packet Tracer.
@@ -158,18 +183,27 @@ Packet Tracer has limitations in its wireless implementation.
 
 In particular, wireless clients may not successfully obtain an IP address from the configured Wi-Fi DHCP pool.
 
-This behavior is a known limitation of the Packet Tracer simulation environment and does not necessarily indicate an incorrect WLC or WLAN configuration.
+This behavior is documented as a limitation observed in the laboratory instructions and simulation environment. It should not automatically be interpreted as an incorrect WLC or WLAN configuration.
 
-Verification will therefore distinguish between:
+Verification therefore distinguishes between:
 
 - Wireless controller configuration.
 - Lightweight Access Point association.
 - WLAN availability and security configuration.
 - Wireless client DHCP and connectivity behavior.
 
-Where necessary, screenshots of the WLC interface and relevant verification results will be included as supporting evidence.
+Where available, screenshots of the WLC interface and relevant verification results can be included as supporting evidence.
+
+## Related Documentation
+
+- [Main Project README](../README.md)
+- [Network Evidence Index](../evidence/README.md)
+- [Network Configurations](../configurations/README.md)
+- [Access Switch Configurations](../configurations/access/README.md)
+- [VLANs, Layer 2 and EtherChannel](02-vlans-layer2-etherchannel.md)
+- [IP Addressing, Layer 3 EtherChannel and HSRP](03-ip-addressing-layer3-etherchannel-hsrp.md)
+- [Network Services and Management](06-network-services-and-management.md)
 
 ## Reference
 
 Original laboratory: Jeremy's IT Lab – CCNA MEGA Lab.
-
