@@ -21,6 +21,8 @@ The screenshots document ACL configuration and verification outputs collected fr
 
 The project documentation describes the observed ACL behaviour and the configuration discrepancy identified during verification.
 
-For the detailed analysis, refer to:
+## Related Documentation
 
-- `documentation/07-network-security.md`
+For detailed configuration objectives, implementation steps and verification results, refer to:
+
+- [Network Security Documentation](../../../documentation/07-network-security.md)
