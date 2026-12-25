@@ -376,7 +376,9 @@ show access-lists 1
 show running-config
 ```
 
-**Evidence status:** SSH-specific screenshots documenting the generated RSA modulus and operational SSH configuration have not yet been added to the evidence documentation.
+**Evidence status:** SSH and RSA key verification evidence has been added for R1. The screenshot documents RSA key presence, SSH version 2.0 and the configured authentication parameters. Verification evidence for the remaining network devices is not included in this screenshot.
+
+**Related evidence:** [R1 SSH and RSA Verification](../evidence/ssh/README.md)
 
 ## 9. Static NAT Configuration
 
