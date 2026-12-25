@@ -3,164 +3,209 @@
 
 ## Overview
 
-This section covers Layer 2 network segmentation and switching redundancy across the two office environments.
+This section covers Layer 2 network segmentation, switching redundancy and VLAN distribution across the two office environments of the Enterprise Network Mega Lab.
 
-VLANs are used to separate network traffic according to device roles, while EtherChannel provides aggregated links between distribution switches.
+VLANs provide logical network segmentation based on device roles and services. Layer 2 EtherChannel aggregates physical links between Distribution switches to provide increased bandwidth and link redundancy.
 
-VTPv2 is used to distribute VLAN information across the switching infrastructure.
+VTPv2 is used to distribute VLAN information within each office, while 802.1Q trunks carry the required VLAN traffic between Access and Distribution switches.
 
 ## Configuration Objectives
 
-The following technologies and configurations are covered:
+The following technologies and configurations were implemented:
 
-- VLAN creation and segmentation.
-- Layer 2 EtherChannel configuration.
-- PAgP and LACP negotiation.
+- Layer 2 EtherChannel using PAgP and LACP.
 - 802.1Q trunk configuration.
 - Native VLAN configuration.
-- DTP control.
-- VTPv2 domain configuration.
+- Dynamic Trunking Protocol (DTP) disabled on relevant interfaces.
+- VTP version 2 and domain configuration.
+- VLAN creation and propagation.
 - Access port assignment.
 - Wireless LAN Controller connectivity.
-- Unused port shutdown.
+- Administrative shutdown of unused interfaces.
 
 ## 1. Layer 2 EtherChannel
 
+Layer 2 EtherChannel was configured between the Distribution switches in each office.
+
+Both physical interfaces participating in each channel were configured to actively negotiate EtherChannel formation.
+
 ### Office A – PAgP
 
-Configure a Layer 2 EtherChannel named PortChannel1 between DSW-A1 and DSW-A2.
+A Layer 2 EtherChannel named `Port-channel1` connects DSW-A1 and DSW-A2.
 
-Requirements:
+Configuration details:
 
-- Use Cisco-proprietary PAgP.
-- Configure both switches to actively negotiate EtherChannel formation using the desirable mode.
+- Protocol: PAgP (Cisco proprietary).
+- Negotiation mode: `desirable` on both switches.
+- Member interfaces: `GigabitEthernet1/0/4-5`.
 
 Example configuration:
 
 ```cisco
-interface range GigabitEthernet1/0/1-2
+interface range GigabitEthernet1/0/4-5
  channel-group 1 mode desirable
 ```
 
 ### Office B – LACP
 
-Configure a Layer 2 EtherChannel named PortChannel1 between DSW-B1 and DSW-B2.
+A Layer 2 EtherChannel named `Port-channel1` connects DSW-B1 and DSW-B2.
 
-Requirements:
+Configuration details:
 
-- Use the open-standard LACP protocol.
-- Configure both switches to actively negotiate EtherChannel formation using the active mode.
+- Protocol: LACP (open standard).
+- Negotiation mode: `active` on both switches.
+- Member interfaces: `GigabitEthernet1/0/4-5`.
 
 Example configuration:
 
 ```cisco
-interface range GigabitEthernet1/0/1-2
+interface range GigabitEthernet1/0/4-5
  channel-group 1 mode active
 ```
 
-The physical interface ranges must match the actual connections in the topology.
+The logical Port-channel interface is configured as a trunk, carrying the VLANs required by the corresponding office.
 
 ## 2. Trunk Configuration
 
-Configure all links between Access and Distribution switches, including EtherChannels, as 802.1Q trunk links.
+All Access-to-Distribution links, including the logical EtherChannel interfaces, are configured as 802.1Q trunks.
 
-Requirements:
+The following settings apply:
 
-- Explicitly disable DTP.
-- Configure VLAN 1000 as the native VLAN.
-- Allow only the required VLANs on each trunk.
+- Trunk mode explicitly configured.
+- DTP negotiation disabled using `switchport nonegotiate`.
+- Native VLAN set to VLAN 1000.
+- Allowed VLANs restricted to the VLANs required by each office.
 
 ### Office A
 
 Allowed VLANs:
 
-- VLAN 10 – PCs
-- VLAN 20 – Phones
-- VLAN 40 – Wi-Fi
-- VLAN 99 – Management
-
-### Office B
-
-Allowed VLANs:
-
-- VLAN 10 – PCs
-- VLAN 20 – Phones
-- VLAN 30 – Servers
-- VLAN 99 – Management
-
-Example configuration:
-
-```cisco
-interface GigabitEthernet1/0/1
- switchport mode trunk
- switchport trunk native vlan 1000
- switchport trunk allowed vlan 10,20,40,99
- switchport nonegotiate
-```
-
-The allowed VLAN list must be adapted to the relevant office.
-
-## 3. VTPv2 Configuration
-
-Configure one Distribution switch in each office as a VTPv2 server.
-
-Requirements:
-
-- VTP version 2.
-- Domain name: `JeremysITLab`.
-- Configure all Access switches as VTP clients.
-- Verify that the remaining switches join the correct VTP domain.
-
-Office A:
-- VTP Server: One Distribution switch.
-- VTP Clients: ASW-A1, ASW-A2 and ASW-A3.
-
-Office B:
-- VTP Server: One Distribution switch.
-- VTP Clients: ASW-B1, ASW-B2 and ASW-B3.
-
-## 4. VLAN Creation and Assignment
-
-Create the following VLANs on one Distribution switch in each office.
-
-### Office A VLANs
-
-| VLAN ID | Name |
+| VLAN ID | Purpose |
 |---|---|
 | 10 | PCs |
 | 20 | Phones |
 | 40 | Wi-Fi |
 | 99 | Management |
 
-### Office B VLANs
+Trunk configuration:
 
-| VLAN ID | Name |
+```cisco
+switchport mode trunk
+switchport trunk native vlan 1000
+switchport trunk allowed vlan 10,20,40,99
+switchport nonegotiate
+```
+
+### Office B
+
+Allowed VLANs:
+
+| VLAN ID | Purpose |
 |---|---|
 | 10 | PCs |
 | 20 | Phones |
 | 30 | Servers |
 | 99 | Management |
 
-VLAN information must propagate through VTP.
+Trunk configuration:
+
+```cisco
+switchport mode trunk
+switchport trunk native vlan 1000
+switchport trunk allowed vlan 10,20,30,99
+switchport nonegotiate
+```
+
+The allowed VLAN list is applied according to the office in which each trunk operates.
+
+## 3. VTPv2 Configuration
+
+VTP version 2 is used to distribute VLAN information within each office.
+
+The VTP domain name is:
+
+```text
+JeremysITLab
+```
+
+Both Distribution switches in each office operate in VTP Server mode. The Access switches operate in VTP Client mode and participate in the corresponding VTP domain.
+
+### Office A
+
+- VTP Servers: DSW-A1 and DSW-A2.
+- VTP Clients: ASW-A1, ASW-A2 and ASW-A3.
+
+### Office B
+
+- VTP Servers: DSW-B1 and DSW-B2.
+- VTP Clients: ASW-B1, ASW-B2 and ASW-B3.
+
+The Access switches were verified using:
+
+```cisco
+show vtp status
+```
+
+The verification covers:
+
+- VTP version 2.
+- Domain name `JeremysITLab`.
+- VTP operating mode Client.
+- VLAN database and configuration revision.
+
+**VTP Verification Evidence**
+
+Operational verification screenshots for all six Access switches are available in the [Access Switch Verification Evidence](../evidence/access/README.md).
+
+The exported running-configuration files do not display the VTP client command. The operational `show vtp status` outputs provide separate evidence of the observed VTP version, domain and operating mode.
+
+## 4. VLAN Creation and Distribution
+
+VLANs were created on the Distribution switches and distributed through VTP within each office.
+
+### Office A VLANs
+
+| VLAN ID | VLAN Name | Purpose |
+|---|---|---|
+| 10 | PCs | User workstations |
+| 20 | Phones | IP phones |
+| 40 | Wi-Fi | Wireless network |
+| 99 | Management | Network device management |
+
+### Office B VLANs
+
+| VLAN ID | VLAN Name | Purpose |
+|---|---|---|
+| 10 | PCs | User workstations |
+| 20 | Phones | IP phones |
+| 30 | Servers | Server network |
+| 99 | Management | Network device management |
+
+VLAN creation and propagation can be inspected using:
+
+```cisco
+show vlan brief
+show vtp status
+```
 
 ## 5. Access Port Configuration
 
-Configure the Access switch ports according to the connected devices.
+Access switch interfaces were manually configured according to the connected end devices.
 
-| Device | VLAN |
-|---|---|
-| PCs | 10 |
-| IP Phones | 20 |
-| SRV1 | 30 |
-| LWAPs | Configuration according to the WLC connectivity requirements |
+Access mode was explicitly configured, and DTP was disabled on the relevant access interfaces.
 
-Requirements:
+### Port Assignments
 
-- Manually configure access mode.
-- Explicitly disable DTP.
-- LWAPs must not use FlexConnect.
+| Device | Switch | Interface | Configuration |
+|---|---|---|---|
+| LWAP1 | ASW-A1 | Fa0/1 | Access VLAN 99 |
+| LWAP2 | ASW-B1 | Fa0/1 | Access VLAN 99 |
+| IP Phone1 | ASW-A2 | Fa0/1 | Data VLAN 10, Voice VLAN 20 |
+| IP Phone2 | ASW-A3 | Fa0/1 | Data VLAN 10, Voice VLAN 20 |
+| IP Phone3 | ASW-B2 | Fa0/1 | Data VLAN 10, Voice VLAN 20 |
+| SRV1 | ASW-B3 | Fa0/1 | Access VLAN 30 |
 
-Example:
+Example access port configuration:
 
 ```cisco
 interface FastEthernet0/1
@@ -169,51 +214,90 @@ interface FastEthernet0/1
  switchport nonegotiate
 ```
 
-Adapt the VLAN assignment to each connected device.
+For IP phone connections, the voice VLAN is additionally configured:
 
-## 6. WLC1 Connection
+```cisco
+switchport voice vlan 20
+```
 
-Configure the ASW-A1 connection to WLC1.
+The Lightweight Access Points operate without FlexConnect, as required by the original laboratory instructions.
 
-Requirements:
+## 6. WLC1 Connectivity
 
-- Support the Wi-Fi and Management VLANs.
-- Management VLAN 99 must be untagged.
-- Wi-Fi VLAN 40 must be supported.
-- Disable DTP.
+The WLC1 connection is configured on ASW-A1, interface `FastEthernet0/2`.
 
-## 7. Unused Interfaces
+The interface operates as a trunk and supports the Wi-Fi and Management VLANs.
 
-Administratively disable all unused ports on Access and Distribution switches.
+Configuration:
+
+```cisco
+interface FastEthernet0/2
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,99
+ switchport mode trunk
+ switchport nonegotiate
+```
+
+VLAN configuration:
+
+- VLAN 99 – Management, native and untagged.
+- VLAN 40 – Wi-Fi, tagged.
+
+DTP is explicitly disabled on the interface.
+
+## 7. Unused Interface Shutdown
+
+Unused interfaces on the Access and Distribution switches were administratively disabled.
+
+On the Access switches, unused FastEthernet interfaces were shut down.
+
+On the Distribution switches, unused GigabitEthernet interfaces were also administratively disabled.
 
 Example:
 
 ```cisco
-interface range FastEthernet0/10-24
+interface range GigabitEthernet1/0/6-24
  shutdown
 ```
 
-Interface ranges must be adapted to the actual unused ports on each device.
+Interface ranges must correspond to the actual unused ports on each device.
 
-## Verification
+This configuration prevents unused interfaces from remaining operational.
 
-The following commands can be used to verify the Layer 2 configuration:
+## 8. Verification
+
+The following commands can be used to verify the Layer 2 configuration.
+
+### VLAN and VTP Verification
 
 ```cisco
 show vlan brief
+show vtp status
+```
+
+### Trunk Verification
+
+```cisco
 show interfaces trunk
 show interfaces switchport
+```
+
+### EtherChannel Verification
+
+```cisco
 show etherchannel summary
-show pagp neighbor
-show lacp neighbor
-show vtp status
+```
+
+### Interface Status
+
+```cisco
 show interfaces status
 ```
 
 Verification objectives:
 
 - Confirm VLAN creation and propagation.
-- Verify VTP domain membership and switch roles.
+- Verify VTP version, domain membership and operating modes.
 - Confirm trunk operation and allowed VLAN lists.
 - Verify native VLAN configuration.
 - Confirm EtherChannel formation and negotiation.
@@ -224,12 +308,24 @@ Verification objectives:
 
 The laboratory uses different EtherChannel negotiation protocols in the two office environments:
 
-- Office A: PAgP (desirable/desirable).
-- Office B: LACP (active/active).
+- Office A: PAgP, with both switches configured in desirable mode.
+- Office B: LACP, with both switches configured in active mode.
 
-VTPv2 provides centralized VLAN distribution within each office, while trunk configuration enables the required VLANs to traverse the switching infrastructure.
+Both EtherChannel interfaces are configured as Layer 2 trunks.
+
+VLAN 1000 is used as the native VLAN on the Access-to-Distribution trunks and EtherChannel interfaces. The WLC1 connection is a separate trunk with VLAN 99 as its native VLAN, as required by the wireless controller connectivity design.
+
+Both Distribution switches in each office operate in VTP Server mode. The Access switches operate in VTP Client mode. VTP operational verification screenshots are maintained separately from the exported running configurations.
+
+## Related Documentation
+
+- [Main Project README](../README.md)
+- [Device Configurations](../configurations/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+- [Access Switch Configurations](../configurations/access/README.md)
+- [Verification Evidence Index](../evidence/README.md)
+- [Access Switch Verification Evidence](../evidence/access/README.md)
 
 ## Reference
 
 Original laboratory: Jeremy's IT Lab – CCNA MEGA Lab.
-
