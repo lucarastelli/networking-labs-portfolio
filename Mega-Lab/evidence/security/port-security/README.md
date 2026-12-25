@@ -20,12 +20,12 @@ The screenshots document the following operational parameters:
 
 | Device | Maximum MAC Addresses | Screenshot |
 |---|---:|---|
-| ASW-A1 | 1 | [ASW-A1 Verification](ASW-A1-port-security.png) |
-| ASW-A2 | 2 | [ASW-A2 Verification](ASW-A2-port-security.png) |
-| ASW-A3 | 2 | [ASW-A3 Verification](ASW-A3-port-security.png) |
-| ASW-B1 | 1 | [ASW-B1 Verification](ASW-B1-port-security.png) |
-| ASW-B2 | 2 | [ASW-B2 Verification](ASW-B2-port-security.png) |
-| ASW-B3 | 1 | [ASW-B3 Verification](ASW-B3-port-security.png) |
+| ASW-A1 | 1 | ![ASW-A1 Verification](ASW-A1-port-security.png) |
+| ASW-A2 | 2 | ![ASW-A2 Verification](ASW-A2-port-security.png) |
+| ASW-A3 | 2 | ![ASW-A3 Verification](ASW-A3-port-security.png) |
+| ASW-B1 | 1 | ![ASW-B1 Verification](ASW-B1-port-security.png) |
+| ASW-B2 | 2 | ![ASW-B2 Verification](ASW-B2-port-security.png) |
+| ASW-B3 | 1 | ![ASW-B3 Verification](ASW-B3-port-security.png) |
 
 ## Verification Results
 
