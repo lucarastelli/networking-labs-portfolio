@@ -45,6 +45,26 @@ These screenshots document the NTP behaviour observed during verification in Cis
 
 NTP synchronization may take considerable time in the simulation. The observed synchronization state is documented separately from the intended configuration.
 
+### Observed Synchronization Limitations
+
+Two issues were observed during NTP verification:
+
+**1. R1 – Upstream NTP synchronization**
+
+R1 is configured with an external NTP server, but the association remained in the `.INIT.` state with a reach value of 0 during verification. Consequently, R1 reported an unsynchronized state, stratum 16 and no reference clock.
+
+**2. Internal switches – NTP synchronization with R1**
+
+The internal switches are configured to use R1's Loopback0 address (`10.0.0.76`) as their NTP server.
+
+However, the association observed on ASW-A1 had a reach value of 0.
+
+The Cisco IOS implementation available in the Packet Tracer environment does not expose the `ntp source` command. Therefore, it was not possible to explicitly configure Loopback0 as the source interface for NTP packets using this command.
+
+This represents a simulation and command-availability limitation encountered during implementation and verification.
+
+The intended NTP configuration was retained in accordance with the laboratory requirements. Successful end-to-end NTP synchronization was not confirmed.
+
 ## Related Documentation
 
 - [Main Project README](../../README.md)
