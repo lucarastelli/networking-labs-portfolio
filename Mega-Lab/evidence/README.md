@@ -11,37 +11,44 @@ The evidence is organized by technology and network device role.
 evidence/
 ├── README.md
 ├── ntp/
+│   └── README.md
 ├── distribution/
+│   └── README.md
 ├── access/
+│   └── README.md
 └── security/
+    ├── README.md
     ├── access/
+    │   └── README.md
     ├── distribution/
+    │   └── README.md
     └── port-security/
+        └── README.md
 ```
 
 ## Evidence Categories
 
 ### NTP Verification
 
-Contains operational outputs documenting NTP status and associations.
+Operational evidence documenting NTP status and associations on R1 and ASW-A1.
 
 - [NTP Verification Evidence](ntp/README.md)
 
 ### Distribution Layer Verification
 
-Contains Syslog verification screenshots collected from all four Distribution switches.
+Syslog verification screenshots collected from all four Distribution switches.
 
 - [Distribution Switch Evidence](distribution/README.md)
 
 ### Access Layer Verification
 
-Contains VTP and Syslog verification screenshots collected from all six Access switches.
+VTP and Syslog verification screenshots collected from all six Access switches.
 
 - [Access Switch Evidence](access/README.md)
 
 ### Network Security Verification
 
-Contains evidence related to the security technologies implemented in Part 7 of the laboratory.
+Evidence related to the security technologies implemented in Part 7 of the laboratory.
 
 - [Network Security Evidence](security/README.md)
 
@@ -59,8 +66,19 @@ Evidence is intended to support the technical documentation and demonstrate obse
 
 Where a verification result differs from the expected behaviour, the observation is documented rather than presented as a successful result.
 
+Configuration exports and operational verification outputs are retained as separate evidence sources where applicable.
+
 ## Environment
 
 All evidence was collected from a Cisco Packet Tracer simulation environment.
 
 Some features may behave differently in Packet Tracer compared with real Cisco hardware. Relevant simulation limitations and observed discrepancies are documented in the corresponding lab sections.
+
+## Related Documentation
+
+- [Main Project README](../README.md)
+- [Network Configurations](../configurations/README.md)
+- [Core Switch Configurations](../configurations/core/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+- [Access Switch Configurations](../configurations/access/README.md)
+
