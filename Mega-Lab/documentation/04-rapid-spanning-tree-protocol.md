@@ -11,6 +11,20 @@ The STP Root Bridge placement is aligned with the HSRP Active gateway distributi
 
 PortFast and BPDU Guard are configured on end-host interfaces, including the connection between ASW-A1 and WLC1.
 
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [Rapid PVST+ Configuration](#1-rapid-pvst-configuration) | Spanning-tree mode configuration |
+| [Root Bridge Priority Configuration](#2-root-bridge-priority-configuration) | Root Bridge election and priority assignments |
+| [PortFast Configuration](#3-portfast-configuration) | Edge-port configuration |
+| [BPDU Guard Configuration](#4-bpdu-guard-configuration) | Layer 2 edge-port protection |
+| [WLC1 Connection](#5-wlc1-connection) | PortFast and BPDU Guard on the WLC trunk |
+| [Verification](#6-verification) | Verification commands and objectives |
+| [Implementation Notes](#implementation-notes) | STP and HSRP design alignment |
+| [Related Documentation](#related-documentation) | Project documentation and configurations |
+| [Reference](#reference) | Original laboratory source |
+
 ## Configuration Objectives
 
 The following requirements are covered:
