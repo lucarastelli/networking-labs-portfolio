@@ -3,19 +3,19 @@
 
 ## Overview
 
-This section covers the implementation of OSPFv2 and static routing across the enterprise network.
+This section documents the implementation of OSPFv2 and IPv4 static routing across the enterprise network.
 
 OSPF is deployed as the dynamic routing protocol between R1 and all Core and Distribution switches.
 
 The infrastructure uses a single OSPF area (Area 0), with manually configured Router IDs matching the Loopback0 interface addresses.
 
-Passive interfaces are configured on Loopback0 and the appropriate Distribution switch SVIs to prevent unnecessary OSPF neighbor relationships.
+Passive interfaces are configured on Loopback0 across all routing devices and on the user VLAN SVIs of the Distribution switches. Management VLAN 99 remains non-passive, following the laboratory requirements.
 
-All physical routed links between OSPF neighbors use the point-to-point network type to eliminate DR/BDR elections.
+Physical routed links between OSPF neighbors use the point-to-point network type to eliminate DR/BDR elections.
 
 The Layer 3 EtherChannel between CSW1 and CSW2 retains its default OSPF network type, as required by the laboratory.
 
-Static default routes provide Internet connectivity through R1, including a floating static route for WAN redundancy.
+R1 also uses two recursive IPv4 static default routes: a primary route and a floating static route with a higher administrative distance. The default route is advertised into the OSPF domain.
 
 ## Configuration Objectives
 
@@ -30,7 +30,7 @@ The following requirements are covered:
 - Advertise Loopback0 interfaces through OSPF.
 - Configure Loopback0 as a passive interface.
 - Configure Distribution switch user VLAN SVIs as passive interfaces, excluding Management VLAN 99.
-- Configure physical OSPF links as point-to-point.
+- Configure physical routed OSPF links as point-to-point.
 - Retain the default OSPF network type on the Layer 3 EtherChannel between CSW1 and CSW2.
 - Configure primary and floating IPv4 static default routes on R1.
 - Advertise the default route into the OSPF domain.
@@ -55,7 +55,7 @@ Each device uses its Loopback0 IP address as its manually configured OSPF Router
 
 ### Core and Distribution Switches
 
-On Core and Distribution switches, OSPF is configured using the routing process configuration mode.
+On Core and Distribution switches, OSPF is configured using routing process configuration mode.
 
 Example – CSW1:
 
@@ -70,7 +70,7 @@ The corresponding Router ID is configured on each device according to its Loopba
 
 ### R1
 
-On R1, OSPF is configured using interface configuration mode.
+On R1, OSPF is enabled directly under the required Layer 3 interfaces.
 
 ```cisco
 interface Loopback0
@@ -83,7 +83,7 @@ interface GigabitEthernet0/1
  ip ospf 1 area 0
 ```
 
-The OSPF process is configured with the following Router ID:
+The OSPF process is configured with the following Router ID and passive-interface setting:
 
 ```cisco
 router ospf 1
@@ -91,13 +91,13 @@ router ospf 1
  passive-interface Loopback0
 ```
 
-This enables OSPF on the required LAN-facing interfaces and advertises the Loopback0 address.
+This enables OSPF on the required LAN-facing interfaces and advertises the Loopback0 address without forming an OSPF neighbor relationship on that interface.
 
 ## 2. OSPF Network Advertisement
 
 ### Core Switches
 
-CSW1 and CSW2 use OSPF network statements with a wildcard mask of 0.0.0.0.
+CSW1 and CSW2 use OSPF network statements with a wildcard mask of `0.0.0.0`.
 
 This ensures that each network statement matches only the exact IP address assigned to the corresponding Layer 3 interface.
 
@@ -151,6 +151,8 @@ Passive interfaces allow OSPF to advertise connected networks without forming OS
 
 Loopback0 is configured as a passive interface on all Core and Distribution switches and on R1.
 
+This allows the Loopback0 networks to be advertised while preventing OSPF neighbor formation on the loopback interfaces.
+
 ### Distribution Switch SVIs
 
 The user VLAN interfaces are configured as passive interfaces to prevent OSPF neighbor formation with end devices.
@@ -164,7 +166,7 @@ Management VLAN 99 is intentionally excluded from the passive-interface configur
 | DSW-B1 | VLAN 10, 20, 30 |
 | DSW-B2 | VLAN 10, 20, 30 |
 
-Example:
+Example – DSW-A1:
 
 ```cisco
 router ospf 1
@@ -174,11 +176,11 @@ router ospf 1
  passive-interface Vlan40
 ```
 
-The Management VLAN SVI remains non-passive.
+The Management VLAN SVI remains non-passive, allowing OSPF neighbor relationships where required by the network topology.
 
 ## 4. OSPF Point-to-Point Network Type
 
-All physical routed links between OSPF neighbors are configured with the point-to-point network type.
+Physical routed links between OSPF neighbors are configured with the point-to-point network type.
 
 This eliminates DR/BDR elections on these links.
 
@@ -203,27 +205,33 @@ The configuration is applied to the appropriate physical routed interfaces on:
 
 ### Layer 3 EtherChannel Exception
 
-The Layer 3 EtherChannel between CSW1 and CSW2 uses the default OSPF network type.
+The Layer 3 EtherChannel between CSW1 and CSW2 retains the default OSPF network type.
 
-The Port-channel interfaces retain their default network type, as explicitly required by the laboratory.
+The Port-channel interfaces are not configured with `ip ospf network point-to-point`, as explicitly required by the laboratory.
 
 OSPF is enabled on both Port-channel interfaces through their exact IP addresses in the OSPF network statements.
+
+This exception applies to the logical Port-channel interface; the physical routed links elsewhere in the topology use the point-to-point network type.
 
 ## 5. Static Default Routes on R1
 
 R1 is configured with two IPv4 static default routes to provide Internet connectivity and WAN redundancy.
 
+Both routes use next-hop IP addresses rather than exit interfaces, making them recursive static routes.
+
 ### Primary Default Route
 
-The primary default route uses the next-hop address 203.0.113.1.
+The primary default route uses the next-hop address `203.0.113.1`.
 
 ```cisco
 ip route 0.0.0.0 0.0.0.0 203.0.113.1
 ```
 
+The route uses the default administrative distance of 1.
+
 ### Floating Static Default Route
 
-The secondary route uses the next-hop address 203.0.113.5.
+The secondary route uses the next-hop address `203.0.113.5`.
 
 It is configured with an administrative distance of 2, making it a floating static route.
 
@@ -231,11 +239,11 @@ It is configured with an administrative distance of 2, making it a floating stat
 ip route 0.0.0.0 0.0.0.0 203.0.113.5 2
 ```
 
-Both routes use next-hop IP addresses rather than exit interfaces, making them recursive static routes.
+Under normal conditions, the primary route is preferred because it has the lower administrative distance.
 
-The primary route has the default administrative distance of 1, while the floating route has an administrative distance of 2.
+The floating route is intended to provide an alternative when the primary route is no longer available in the routing table.
 
-Under normal conditions, the primary route is preferred. The floating route provides an alternative when the primary route is removed from the routing table.
+Actual failover behavior depends on route resolution and the availability of the configured next-hop paths.
 
 ## 6. OSPF Default Route Advertisement
 
@@ -252,18 +260,24 @@ This allows the Core and Distribution switches to learn the default route throug
 
 The default route is advertised when R1 has an active default route in its routing table.
 
-## Verification
+## 7. Verification
 
-The following commands can be used to verify the OSPF and static routing configuration.
+The following Cisco IOS commands can be used to verify the OSPF and static routing configuration.
 
-### OSPF Verification
+### OSPF Process and Neighbor Verification
 
 ```cisco
 show ip ospf
 show ip ospf neighbor
 show ip ospf interface brief
 show ip protocols
+```
+
+### OSPF Routing Table
+
+```cisco
 show ip route ospf
+show ip route
 ```
 
 ### Router ID and Interface Verification
@@ -272,6 +286,14 @@ show ip route ospf
 show ip interface brief
 show running-config
 ```
+
+### OSPF Interface Verification
+
+```cisco
+show ip ospf interface
+```
+
+Use this command to inspect the OSPF network type, area and interface parameters.
 
 ### Static Route Verification
 
@@ -294,6 +316,8 @@ show ip route
 - Verify the primary and floating static default routes on R1.
 - Confirm default route advertisement throughout the OSPF domain.
 
+The configuration files document the intended settings. Operational command output should be used to confirm neighbor states, route installation and actual forwarding behavior.
+
 ## Implementation Notes
 
 The enterprise network uses a centralized OSPF routing design with R1 providing Internet connectivity and default route advertisement.
@@ -308,7 +332,26 @@ The Layer 3 EtherChannel between the Core switches retains its default OSPF netw
 
 Static default routes on R1 provide primary and backup Internet paths, while OSPF distributes the default route to the internal network.
 
+## Related Documentation
+
+- [Project Overview](../README.md)
+- [IP Addressing, Layer 3 EtherChannel and HSRP](03-ip-addressing-layer3-etherchannel-hsrp.md)
+- [Rapid Spanning Tree Protocol](04-rapid-spanning-tree-protocol.md)
+- [Network Services and Management](06-network-services-and-management.md)
+- [Network Configuration Index](../configurations/README.md)
+- [Core Switch Configurations](../configurations/core/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+
+### Router and Switch Running Configurations
+
+- [R1](../configurations/R1-running-config.txt)
+- [CSW1](../configurations/core/CSW1-running-config.txt)
+- [CSW2](../configurations/core/CSW2-running-config.txt)
+- [DSW-A1](../configurations/distribution/DSW-A1-running-config.txt)
+- [DSW-A2](../configurations/distribution/DSW-A2-running-config.txt)
+- [DSW-B1](../configurations/distribution/DSW-B1-running-config.txt)
+- [DSW-B2](../configurations/distribution/DSW-B2-running-config.txt)
+
 ## Reference
 
 Original laboratory: Jeremy's IT Lab – CCNA MEGA Lab.
-
