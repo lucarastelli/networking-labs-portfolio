@@ -3,11 +3,13 @@
 
 ## Overview
 
-This section covers the implementation of Rapid Per-VLAN Spanning Tree Plus (Rapid PVST+) across the enterprise switching infrastructure.
+This section documents the implementation of Rapid Per-VLAN Spanning Tree Plus (Rapid PVST+) across the Access and Distribution layers of the enterprise network.
 
 Rapid PVST+ provides Layer 2 loop prevention and rapid spanning-tree convergence while maintaining an independent spanning-tree instance for each VLAN.
 
-The Root Bridge placement is aligned with the HSRP Active gateway distribution to optimize Layer 2 and Layer 3 traffic paths.
+The STP Root Bridge placement is aligned with the HSRP Active gateway distribution. This design helps keep Layer 2 forwarding paths consistent with the Layer 3 default-gateway paths.
+
+PortFast and BPDU Guard are configured on end-host interfaces, including the connection between ASW-A1 and WLC1.
 
 ## Configuration Objectives
 
@@ -16,13 +18,14 @@ The following requirements are covered:
 - Enable Rapid PVST+ on all Access and Distribution switches.
 - Configure STP Root Bridge priorities for the required VLANs.
 - Align Root Bridge placement with HSRP Active gateway placement.
-- Configure PortFast on all ports connected to end hosts.
-- Enable BPDU Guard on all end-host access ports.
+- Configure the HSRP Standby Distribution Switch as the secondary Root Bridge.
+- Configure PortFast on ports connected to end devices.
+- Enable BPDU Guard on end-host interfaces.
 - Apply PortFast and BPDU Guard to the WLC1 connection.
 
 ## 1. Rapid PVST+ Configuration
 
-Enable Rapid PVST+ on all Access and Distribution switches.
+Rapid PVST+ is enabled on all Access and Distribution switches.
 
 ```cisco
 configure terminal
@@ -31,13 +34,13 @@ spanning-tree mode rapid-pvst
 
 This enables Rapid PVST+ as the spanning-tree mode across the switching infrastructure.
 
+The configuration is present on all six Access Switches and all four Distribution Switches.
+
 ## 2. Root Bridge Priority Configuration
 
-The Root Bridge for each VLAN must be the same Distribution switch that operates as the HSRP Active gateway for that VLAN.
+The Root Bridge for each VLAN is configured to match the Distribution Switch operating as the HSRP Active gateway for that VLAN.
 
-The HSRP Standby switch must have the next higher STP priority.
-
-Lower STP priority values are preferred during Root Bridge election.
+The corresponding HSRP Standby switch is configured with the next higher STP priority.
 
 ### STP Priority Assignment
 
@@ -46,23 +49,36 @@ Lower STP priority values are preferred during Root Bridge election.
 | Root Bridge (HSRP Active) | 0 |
 | Secondary Root Bridge (HSRP Standby) | 4096 |
 
+Lower STP priority values are preferred during the Root Bridge election. Priority 0 is the lowest configurable value, while 4096 is the next available priority increment.
+
 ### Office A
 
-| VLAN | HSRP Active | Root Bridge | HSRP Standby |
-|---|---|---|---|
-| 99 – Management | DSW-A1 | DSW-A1 | DSW-A2 |
-| 10 – PCs | DSW-A1 | DSW-A1 | DSW-A2 |
-| 20 – Phones | DSW-A2 | DSW-A2 | DSW-A1 |
-| 40 – Wi-Fi | DSW-A2 | DSW-A2 | DSW-A1 |
+| VLAN | Purpose | HSRP Active | Root Bridge | HSRP Standby | Standby Priority |
+|---|---|---|---|---|---:|
+| 99 | Management | DSW-A1 | DSW-A1 | DSW-A2 | 4096 |
+| 10 | PCs | DSW-A1 | DSW-A1 | DSW-A2 | 4096 |
+| 20 | Phones | DSW-A2 | DSW-A2 | DSW-A1 | 4096 |
+| 40 | Wi-Fi | DSW-A2 | DSW-A2 | DSW-A1 | 4096 |
 
 ### Office B
 
-| VLAN | HSRP Active | Root Bridge | HSRP Standby |
-|---|---|---|---|
-| 99 – Management | DSW-B1 | DSW-B1 | DSW-B2 |
-| 10 – PCs | DSW-B1 | DSW-B1 | DSW-B2 |
-| 20 – Phones | DSW-B2 | DSW-B2 | DSW-B1 |
-| 30 – Servers | DSW-B2 | DSW-B2 | DSW-B1 |
+| VLAN | Purpose | HSRP Active | Root Bridge | HSRP Standby | Standby Priority |
+|---|---|---|---|---|---:|
+| 99 | Management | DSW-B1 | DSW-B1 | DSW-B2 | 4096 |
+| 10 | PCs | DSW-B1 | DSW-B1 | DSW-B2 | 4096 |
+| 20 | Phones | DSW-B2 | DSW-B2 | DSW-B1 | 4096 |
+| 30 | Servers | DSW-B2 | DSW-B2 | DSW-B1 | 4096 |
+
+### Distribution Switch Priority Configuration
+
+The following table summarizes the configured STP priorities on each Distribution Switch.
+
+| Device | Priority 0 – Root Bridge VLANs | Priority 4096 – Secondary VLANs |
+|---|---|---|
+| DSW-A1 | 10, 99 | 20, 40 |
+| DSW-A2 | 20, 40 | 10, 99 |
+| DSW-B1 | 10, 99 | 20, 30 |
+| DSW-B2 | 20, 30 | 10, 99 |
 
 ### Configuration Examples
 
@@ -78,15 +94,13 @@ On the corresponding Standby switch:
 spanning-tree vlan 10,99 priority 4096
 ```
 
-Adapt the VLAN list according to the required Root Bridge placement on each Distribution switch.
-
-Apply the same priority assignment consistently across both office environments.
+The VLAN list must be adapted to the intended Root Bridge placement on each Distribution Switch.
 
 ## 3. PortFast Configuration
 
-Enable PortFast on all Access switch ports connected to end hosts.
+PortFast is enabled on Access Switch interfaces connected to end devices.
 
-This allows edge ports to transition rapidly to the forwarding state without waiting for the normal spanning-tree convergence process.
+It allows edge ports to transition directly to the forwarding state without waiting for the normal spanning-tree listening and learning process.
 
 Example:
 
@@ -95,13 +109,13 @@ interface FastEthernet0/1
  spanning-tree portfast
 ```
 
-PortFast must be configured on the appropriate end-host access interfaces.
+PortFast is configured on the appropriate end-device interfaces across the six Access Switches.
 
 ## 4. BPDU Guard Configuration
 
-Enable BPDU Guard on all Access switch ports connected to end hosts.
+BPDU Guard is enabled on end-host interfaces to protect the Layer 2 topology.
 
-This protects the Layer 2 topology by placing a port into an error-disabled state if it receives a BPDU.
+If an interface configured with BPDU Guard receives a BPDU, the switch places the interface into an error-disabled state.
 
 Example:
 
@@ -110,55 +124,100 @@ interface FastEthernet0/1
  spanning-tree bpduguard enable
 ```
 
-BPDU Guard must be enabled on the required end-host access interfaces.
+BPDU Guard is applied to the required end-device interfaces.
 
 ## 5. WLC1 Connection
 
-The switch interface connecting ASW-A1 to WLC1 must also have PortFast and BPDU Guard enabled, as required by the laboratory.
+The interface connecting ASW-A1 to WLC1 also uses PortFast and BPDU Guard, as required by the laboratory.
 
-Apply the configuration directly under the relevant interface:
+The connection is configured as a trunk, so PortFast is enabled in trunk mode.
 
 ```cisco
-interface GigabitEthernet1/0/1
- spanning-tree portfast
+interface FastEthernet0/2
+ spanning-tree portfast trunk
  spanning-tree bpduguard enable
 ```
 
-Use the actual interface connected to WLC1.
+This configuration applies edge-port behavior to the WLC1 trunk connection.
 
-## Verification
+## 6. Verification
 
-The following commands can be used to verify the spanning-tree configuration:
+The following Cisco IOS commands can be used to verify Rapid PVST+, Root Bridge election, STP priorities and edge-port protections.
+
+### Rapid PVST+ Status
+
+```cisco
+show spanning-tree summary
+show running-config
+```
+
+### Root Bridge and VLAN Information
 
 ```cisco
 show spanning-tree
-show spanning-tree summary
 show spanning-tree vlan 10
 show spanning-tree vlan 20
 show spanning-tree vlan 30
 show spanning-tree vlan 40
 show spanning-tree vlan 99
+```
+
+### PortFast and BPDU Guard
+
+```cisco
+show spanning-tree interface FastEthernet0/1 detail
 show running-config
 ```
 
-Verification objectives:
+Use the appropriate interface identifier for the device being inspected.
+
+### Verification Objectives
 
 - Confirm Rapid PVST+ is enabled.
-- Verify the Root Bridge for each VLAN.
-- Confirm the expected Root Bridge priorities.
+- Verify the Root Bridge for each required VLAN.
+- Confirm the expected STP priority values.
 - Check that Root Bridge placement matches the HSRP Active gateway.
-- Verify PortFast configuration on end-host ports.
+- Verify PortFast configuration on end-host interfaces.
 - Confirm BPDU Guard is enabled on the required interfaces.
+- Verify PortFast trunk and BPDU Guard on the WLC1 connection.
+
+The configuration files document the configured settings. Operational command output should be used to confirm the actual spanning-tree state and Root Bridge election.
 
 ## Implementation Notes
 
 The STP Root Bridge placement follows the HSRP Active gateway distribution.
 
-This design helps maintain consistent Layer 2 and Layer 3 forwarding paths and reduces unnecessary traffic traversal between Distribution switches.
+This alignment helps maintain consistent Layer 2 and Layer 3 forwarding paths and reduces unnecessary traffic traversal between Distribution Switches.
+
+The HSRP Active Distribution Switch is configured with STP priority 0, while the corresponding Standby switch uses priority 4096.
 
 PortFast and BPDU Guard provide faster edge-port connectivity and additional Layer 2 protection.
+
+## Related Documentation
+
+- [Project Overview](../README.md)
+- [VLANs and Layer 2 EtherChannel](02-vlans-layer2-etherchannel.md)
+- [IP Addressing, Layer 3 EtherChannel and HSRP](03-ip-addressing-layer3-etherchannel-hsrp.md)
+- [Network Configuration Index](../configurations/README.md)
+- [Distribution Switch Configurations](../configurations/distribution/README.md)
+- [Access Switch Configurations](../configurations/access/README.md)
+
+### Distribution Switch Running Configurations
+
+- [DSW-A1](../configurations/distribution/DSW-A1-running-config.txt)
+- [DSW-A2](../configurations/distribution/DSW-A2-running-config.txt)
+- [DSW-B1](../configurations/distribution/DSW-B1-running-config.txt)
+- [DSW-B2](../configurations/distribution/DSW-B2-running-config.txt)
+
+### Access Switch Running Configurations
+
+- [ASW-A1](../configurations/access/ASW-A1-running-config.txt)
+- [ASW-A2](../configurations/access/ASW-A2-running-config.txt)
+- [ASW-A3](../configurations/access/ASW-A3-running-config.txt)
+- [ASW-B1](../configurations/access/ASW-B1-running-config.txt)
+- [ASW-B2](../configurations/access/ASW-B2-running-config.txt)
+- [ASW-B3](../configurations/access/ASW-B3-running-config.txt)
 
 ## Reference
 
 Original laboratory: Jeremy's IT Lab – CCNA MEGA Lab.
-
