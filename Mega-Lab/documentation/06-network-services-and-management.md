@@ -652,7 +652,7 @@ NAT and PAT provide the configured address translation mechanisms for Internet c
 
 SSH, SNMPv2c and Syslog provide remote administration, network monitoring and centralized event logging.
 
-The WAN redundancy configuration uses primary and floating static default routes, with OSPF distributing the default route to the internal network. Successful failover remains subject to operational verification.
+The WAN redundancy configuration uses primary and floating static default routes, with OSPF distributing the default route to the internal network. The WAN redundancy configuration uses primary and floating static default routes, with OSPF distributing the default route to the internal network. Static route failover and primary route restoration were successfully verified on R1. OSPF default route propagation during the failover event was not independently verified.
 
 ## Reference
 
