@@ -7,6 +7,18 @@ The initial configuration establishes the basic identity and access security set
 
 This phase provides a consistent baseline for device identification, privileged access and local console authentication before implementing the remaining network technologies.
 
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [Hostname Configuration](#1-hostname-configuration) | Device identification |
+| [Enable Secret Configuration](#2-enable-secret-configuration) | Privileged EXEC authentication |
+| [Local User Authentication](#3-local-user-authentication) | Local user account and password hashing |
+| [Console Line Configuration](#4-console-line-configuration) | Console authentication and session settings |
+| [Verification](#5-verification) | Configuration verification commands |
+| [Implementation Notes](#implementation-notes) | Configuration considerations and limitations |
+| [Related Documentation](#related-documentation) | Project documentation and configurations |
+
 ## Configuration Objectives
 
 The following requirements were implemented across all routers and switches:
