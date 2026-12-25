@@ -1,13 +1,33 @@
 
+
 # 06 – Network Services and Management
 
 ## Overview
 
-This section covers the implementation of centralized network services and management protocols across the enterprise network.
+This section documents the implementation of centralized network services and management protocols across the enterprise network.
 
-R1 provides DHCP and NTP services, while SRV1 hosts DNS, FTP and Syslog services.
+R1 provides centralized DHCP and NTP services, while SRV1 hosts DNS, FTP and Syslog services.
 
 The network infrastructure also implements SNMPv2c for monitoring, SSH for secure remote administration, NAT/PAT for Internet connectivity and LLDP for neighbor discovery.
+
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [DHCP Server](#1-dhcp-server-configuration) | Centralized DHCP pools and options |
+| [DHCP Relay](#2-dhcp-relay-configuration) | DHCP forwarding from Distribution switches |
+| [DNS](#3-dns-configuration) | DNS records and client configuration |
+| [NTP](#4-ntp-configuration) | NTP server, authentication and verification |
+| [SNMP](#5-snmp-configuration) | SNMPv2c monitoring |
+| [Syslog](#6-syslog-configuration) | Centralized and local logging |
+| [FTP and IOS Upgrade](#7-ftp-and-ios-image-upgrade) | IOS image transfer and boot configuration |
+| [SSH](#8-ssh-configuration) | Secure remote administration and RSA keys |
+| [Static NAT](#9-static-nat-configuration) | External access to SRV1 |
+| [Dynamic PAT](#10-dynamic-pat-configuration) | Internet connectivity and WAN failover |
+| [LLDP](#11-lldp-configuration) | Neighbor discovery |
+| [Verification](#verification) | Verification commands |
+| [Implementation Notes](#implementation-notes) | Technical notes and limitations |
+| [Reference](#reference) | Original laboratory source |
 
 ## Configuration Objectives
 
@@ -19,7 +39,7 @@ The following technologies and configurations are covered:
 - NTP server and authenticated NTP clients.
 - SNMPv2c read-only community configuration.
 - Centralized Syslog logging.
-- FTP-based IOS image transfer and upgrade.
+- FTP-based IOS image transfer and boot configuration.
 - Secure SSH remote management.
 - Static NAT for external access to SRV1.
 - Dynamic PAT using a NAT address pool.
@@ -45,7 +65,7 @@ The first ten usable IP addresses of each subnet are excluded from DHCP allocati
 | B-Phone | 10.4.0.0/24 | 10.4.0.1 | 10.5.0.4 |
 | Wi-Fi | 10.6.0.0/24 | 10.6.0.1 | 10.5.0.4 |
 
-The DHCP pools use the domain name:
+All DHCP pools use the domain name:
 
 `jeremysitlab.com`
 
@@ -61,6 +81,10 @@ Exclude the first ten usable addresses:
 ip dhcp excluded-address 10.0.0.1 10.0.0.10
 ip dhcp excluded-address 10.1.0.1 10.1.0.10
 ip dhcp excluded-address 10.2.0.1 10.2.0.10
+ip dhcp excluded-address 10.0.0.17 10.0.0.26
+ip dhcp excluded-address 10.3.0.1 10.3.0.10
+ip dhcp excluded-address 10.4.0.1 10.4.0.10
+ip dhcp excluded-address 10.6.0.1 10.6.0.10
 ```
 
 Example DHCP pool:
@@ -73,9 +97,20 @@ ip dhcp pool A-PC
  domain-name jeremysitlab.com
 ```
 
+Management pool Option 43 example:
+
+```cisco
+ip dhcp pool A-Mgmt
+ network 10.0.0.0 255.255.255.240
+ default-router 10.0.0.1
+ option 43 ip 10.0.0.7
+ dns-server 10.5.0.4
+ domain-name jeremysitlab.com
+```
+
 ## 2. DHCP Relay Configuration
 
-The Distribution switches forward DHCP broadcast requests from wired clients to R1.
+The Distribution switches forward DHCP broadcast requests from clients to R1.
 
 The DHCP server is reached through R1's Loopback0 interface:
 
@@ -90,7 +125,7 @@ interface Vlan10
 
 The relay configuration is applied to the Management, PC, Phone and Servers VLANs where DHCP relay is required.
 
-This allows clients in different VLANs to obtain IP addresses from the centralized DHCP server.
+This allows clients in different VLANs and office environments to obtain IP addresses from the centralized DHCP server.
 
 ## 3. DNS Configuration
 
@@ -102,7 +137,7 @@ Its IP address is:
 
 The following DNS records are configured on SRV1:
 
-| Domain Name | IPv4 Address |
+| Domain Name | IPv4 Address / Target |
 |---|---|
 | google.com | 172.253.62.100 |
 | youtube.com | 152.250.31.93 |
@@ -130,6 +165,8 @@ The configuration uses an external NTP server as its upstream time source.
 ### R1 Configuration
 
 ```cisco
+ntp authentication-key 1 md5 ccna
+ntp authenticate
 ntp server 216.239.35.0
 ntp master 5
 ```
@@ -138,12 +175,12 @@ R1 is configured as a Stratum 5 NTP server for the internal network.
 
 ### NTP Authentication
 
-All Core, Distribution and Access switches use R1's Loopback0 address as their NTP server.
+Core, Distribution and Access switches are configured to use R1's Loopback0 address as their NTP server.
 
 The configuration uses authenticated NTP communication with:
 
 - Authentication key: 1
-- Authentication password: ccna
+- Authentication password: `ccna`
 - Authentication algorithm: MD5
 
 Example client configuration:
@@ -157,7 +194,7 @@ ntp server 10.0.0.76 key 1
 
 ### Packet Tracer Verification Notes
 
-NTP synchronization can take considerable time in Cisco Packet Tracer. Immediate synchronization is not required to continue the laboratory.
+NTP synchronization can take considerable time in Cisco Packet Tracer. The configured settings and the observed operational state must be considered separately.
 
 During verification on ASW-A1, `show ntp associations` showed responses from 10.0.0.33 and 10.0.0.37. The association with 10.0.0.33 was marked as the selected peer (`*`).
 
@@ -165,17 +202,23 @@ The association with R1's Loopback0 address, 10.0.0.76, showed a reach value of 
 
 R1's `show ntp status` output also reported that the device was unsynchronized, while its configured external NTP peer showed an `.INIT.` state and a reach value of 0.
 
-These observations document the NTP behaviour in the Packet Tracer simulation at the time of testing. They do not, by themselves, establish a configuration failure. The configured NTP settings were retained in accordance with the laboratory requirements.
+These observations document the NTP behaviour in the Packet Tracer simulation at the time of testing. They do not establish successful end-to-end synchronization.
+
+The configured NTP settings were retained in accordance with the laboratory requirements.
+
+**Related evidence:**
+
+- [NTP Verification Evidence](../evidence/ntp/README.md)
 
 ## 5. SNMP Configuration
 
-SNMPv2c is configured on all routers and switches to support network monitoring.
+SNMPv2c is configured on the routers and switches to support network monitoring.
 
 The community string is:
 
 `SNMPSTRING`
 
-The community is configured with read-only permissions.
+The community is configured with read-only permissions:
 
 ```cisco
 snmp-server community SNMPSTRING RO
@@ -185,7 +228,7 @@ This permits SNMP GET operations while preventing SNMP SET operations.
 
 ## 6. Syslog Configuration
 
-All routers and switches forward their Syslog messages to SRV1.
+The routers and switches forward their Syslog messages to SRV1.
 
 Syslog server address:
 
@@ -198,7 +241,7 @@ logging trap debugging
 logging 10.5.0.4
 ```
 
-Logging to the local buffer is also required, with 8192 bytes reserved for buffered messages:
+Local logging is also configured on the Distribution and Access switches, with 8192 bytes reserved for buffered messages:
 
 ```cisco
 logging buffered 8192
@@ -220,9 +263,14 @@ The exported running-configuration files do not display the `logging buffered 81
 
 Both the configuration exports and operational verification outputs are retained as evidence. This difference is documented without manually modifying the exported configuration files.
 
+**Related evidence:**
+
+- [Distribution Switch Syslog Evidence](../evidence/distribution/README.md)
+- [Access Switch Syslog Evidence](../evidence/access/README.md)
+
 ## 7. FTP and IOS Image Upgrade
 
-FTP is used to transfer a new Cisco IOS image from SRV1 to R1.
+FTP is used to transfer a Cisco IOS image from SRV1 to R1.
 
 The FTP server is SRV1, and the required image is:
 
@@ -253,22 +301,24 @@ boot system flash c2900-universalk9-mz.SPA.155-3.M4a.bin
 end
 ```
 
-After configuring the boot image, reload R1 and verify that the new IOS version is running.
+The running configuration contains the boot system statement referencing the specified IOS image.
 
-The previous IOS image can then be removed from flash storage.
+After configuring the boot image, reload R1 and verify the running IOS version.
+
+The previous IOS image can then be removed from flash storage if it is no longer required.
 
 ## 8. SSH Configuration
 
-Secure Shell (SSH) is configured on all routers and switches to provide encrypted remote management access.
+Secure Shell (SSH) is configured on the routers and switches to provide encrypted remote management access.
 
 The configuration includes:
 
-- RSA key generation using the largest supported modulus.
 - SSH version 2 only.
 - Local user authentication.
 - Restriction of remote management access using Standard ACL 1.
 - SSH-only access to VTY lines.
 - Synchronous logging on VTY lines.
+- RSA key generation using the largest modulus supported by the platform.
 
 ### Domain and SSH Configuration
 
@@ -277,7 +327,25 @@ ip domain-name jeremysitlab.com
 ip ssh version 2
 ```
 
-Generate the RSA keys using the largest modulus supported by the device.
+### RSA Key Generation
+
+RSA keys must be generated on each device using the largest modulus supported by the Packet Tracer device and IOS implementation.
+
+The Cisco IOS command syntax is:
+
+```cisco
+crypto key generate rsa modulus <modulus-size>
+```
+
+Replace `<modulus-size>` with the supported modulus value.
+
+The maximum supported value must be determined on the actual device. It should not be assumed without testing.
+
+Verify the generated RSA key and its modulus with:
+
+```cisco
+show crypto key mypubkey rsa
+```
 
 ### Management Access ACL
 
@@ -299,7 +367,20 @@ line vty 0 15
  logging synchronous
 ```
 
-This restricts remote management access to authorized source networks and requires authentication against the local user database.
+This restricts remote management access to the permitted source network and requires authentication against the local user database.
+
+### SSH Verification
+
+Use the following commands to verify the SSH configuration:
+
+```cisco
+show ip ssh
+show crypto key mypubkey rsa
+show access-lists 1
+show running-config
+```
+
+**Evidence status:** SSH-specific screenshots documenting the generated RSA modulus and operational SSH configuration have not yet been added to the evidence documentation.
 
 ## 9. Static NAT Configuration
 
@@ -349,7 +430,7 @@ access-list 2 permit 10.6.0.0 0.0.0.255
 
 ### NAT Pool Configuration
 
-Configure the public address pool:
+The configured public address pool is:
 
 ```cisco
 ip nat pool POOL1 203.0.113.200 203.0.113.207 netmask 255.255.255.248
@@ -361,7 +442,9 @@ Associate ACL 2 with POOL1 and enable PAT:
 ip nat inside source list 2 pool POOL1 overload
 ```
 
-The `overload` keyword enables multiple internal hosts to share the public address pool through port translation.
+The `overload` keyword enables multiple internal hosts to share the configured public address pool through port translation.
+
+**Configuration note:** The configured pool range includes the network and broadcast addresses of the specified /29 subnet. The command above reflects the running configuration and is documented as configured, not as a corrected address allocation.
 
 ### Internet Connectivity Verification
 
@@ -376,37 +459,85 @@ show ip nat translations
 show ip nat statistics
 ```
 
-### WAN Failover Testing
+### WAN Failover Configuration and Testing
 
-Verify Internet link redundancy by temporarily disabling R1's primary Internet interface:
+R1 is configured with a primary static default route and a floating static default route to provide WAN redundancy.
+
+The configured routes are:
 
 ```cisco
-interface GigabitEthernet0/0/0
- shutdown
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+ip route 0.0.0.0 0.0.0.0 203.0.113.5 2
 ```
 
-Test connectivity again using:
+The primary route has an administrative distance of 1. The floating route has an administrative distance of 2 and is intended to become active when the primary route is unavailable.
+
+OSPF uses `default-information originate` to advertise the default route to the internal network.
+
+The lab includes a procedure to test Internet link redundancy by temporarily disabling R1's primary Internet interface.
+
+The primary interface is:
+
+`GigabitEthernet0/0/0`
+
+Before testing, verify the active default route:
+
+```cisco
+show ip route 0.0.0.0
+```
+
+Temporarily disable the primary interface:
+
+```cisco
+configure terminal
+interface GigabitEthernet0/0/0
+ shutdown
+end
+```
+
+In the Packet Tracer lab procedure, the OSPF `default-information originate` command must be removed and reconfigured during the failover test to update the advertised default route.
+
+Check whether the floating route becomes active:
+
+```cisco
+show ip route 0.0.0.0
+```
+
+Test connectivity while the backup route is active:
 
 ```cisco
 ping jeremysitlab.com
 ```
 
-In Packet Tracer, the OSPF `default-information originate` command must be removed and reconfigured during the failover test to update the advertised default route.
-
 Restore the primary interface after testing:
 
 ```cisco
+configure terminal
 interface GigabitEthernet0/0/0
  no shutdown
+end
 ```
 
-Reapply the OSPF default route advertisement as required.
+Reapply the OSPF default route advertisement as required, then verify that the primary default route becomes active again.
+
+### WAN Failover Evidence Requirements
+
+To document successful failover, collect operational evidence showing:
+
+1. The primary default route active before the test.
+2. The floating default route via `203.0.113.5` active after disabling the primary WAN interface.
+3. Successful connectivity while using the backup route.
+4. The primary default route active again after restoring the primary interface.
+
+If OSPF default-route propagation is part of the verification scope, also capture the routing table of at least one internal Core or Distribution switch during the test.
+
+The presence of primary and floating static default routes documents the intended WAN redundancy design. **Successful failover must not be claimed until the operational test has been completed and verified.**
 
 ## 11. LLDP Configuration
 
-Link Layer Discovery Protocol (LLDP) replaces Cisco Discovery Protocol (CDP) as the network neighbor discovery protocol.
+Link Layer Discovery Protocol (LLDP) is used for network neighbor discovery, while Cisco Discovery Protocol (CDP) is disabled.
 
-Enable LLDP on all routers and switches:
+Enable LLDP on the routers and switches:
 
 ```cisco
 lldp run
@@ -418,7 +549,7 @@ Disable CDP globally:
 no cdp run
 ```
 
-On each Access switch, disable LLDP transmission on the end-device access port FastEthernet0/1:
+On each Access switch, LLDP transmission is disabled on the end-device access port FastEthernet0/1:
 
 ```cisco
 interface FastEthernet0/1
@@ -429,7 +560,7 @@ This maintains LLDP neighbor discovery while preventing unnecessary advertisemen
 
 ## Verification
 
-The following commands are used to verify the network services and management configuration.
+The following commands can be used to verify the network services and management configuration.
 
 ### DHCP
 
@@ -499,6 +630,14 @@ show ip nat statistics
 show access-lists 2
 ```
 
+### WAN Failover
+
+```cisco
+show ip route 0.0.0.0
+show ip route
+ping jeremysitlab.com
+```
+
 ### LLDP
 
 ```cisco
@@ -507,21 +646,31 @@ show lldp neighbors
 show lldp neighbors detail
 ```
 
+## Related Documentation
+
+- [Initial Device Configuration](01-initial-device-configuration.md)
+- [VLANs, Layer 2 and EtherChannel](02-vlans-layer2-etherchannel.md)
+- [IP Addressing, Layer 3 EtherChannel and HSRP](03-ip-addressing-layer3-etherchannel-hsrp.md)
+- [Rapid Spanning Tree Protocol](04-rapid-spanning-tree-protocol.md)
+- [OSPF and Static Routing](05-ospf-and-static-routing.md)
+- [Network Evidence Index](../evidence/README.md)
+- [Network Configuration Index](../configurations/README.md)
+
 ## Implementation Notes
 
 The laboratory uses R1 as the centralized DHCP and NTP server, while SRV1 provides DNS, FTP and Syslog services.
 
 DHCP relay allows clients in multiple VLANs and office environments to obtain their addressing information from a single server.
 
-NTP authentication is configured across the Core, Distribution and Access layers. Packet Tracer synchronization behaviour and the observed NTP association states are documented separately from the intended configuration.
+NTP authentication is configured across the network infrastructure. Packet Tracer synchronization behaviour and the observed NTP association states are documented separately from the intended configuration.
 
 Syslog forwarding is configured towards SRV1. Local buffer size, logging severity and remote server information were verified using `show logging` on all Distribution and Access switches.
 
-NAT and PAT provide Internet connectivity and external access to the internal server infrastructure.
+NAT and PAT provide the configured address translation mechanisms for Internet connectivity and external access to SRV1.
 
 SSH, SNMPv2c and Syslog provide remote administration, network monitoring and centralized event logging.
 
-The WAN redundancy configuration provides an opportunity to test Internet failover using floating static routes and OSPF default route propagation.
+The WAN redundancy configuration uses primary and floating static default routes, with OSPF distributing the default route to the internal network. Successful failover remains subject to operational verification.
 
 ## Reference
 
