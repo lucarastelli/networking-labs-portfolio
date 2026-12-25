@@ -3,13 +3,16 @@
 
 This directory contains selected Cisco IOS running configurations from the Enterprise Network Mega Lab.
 
-The configurations are organized by network device role, reflecting the three-tier enterprise network architecture.
+The configurations are organized by network device role, reflecting the enterprise network architecture.
 
 ## Directory Structure
 
 ```text
 configurations/
 ├── README.md
+├── routers/
+│   ├── README.md
+│   └── R1-running-config.txt
 ├── core/
 │   ├── README.md
 │   ├── CSW1-running-config.txt
@@ -34,11 +37,19 @@ configurations/
 
 | Category | Devices | Role |
 |---|---|---|
+| Routers | R1 | Enterprise edge routing, Internet connectivity and centralized network services |
 | Core | CSW1, CSW2 | Layer 3 switching, routing and core connectivity |
 | Distribution | DSW-A1, DSW-A2, DSW-B1, DSW-B2 | Inter-VLAN routing, HSRP, OSPF and network redundancy |
 | Access | ASW-A1, ASW-A2, ASW-A3, ASW-B1, ASW-B2, ASW-B3 | End-device connectivity and Layer 2 security |
 
 ## Configuration Directories
+
+### Router
+
+Contains the running configuration for the enterprise edge router.
+
+- [Router Configurations](routers/README.md)
+- [R1 Running Configuration](routers/R1-running-config.txt)
 
 ### Core Layer
 
@@ -74,21 +85,32 @@ Contains the running configurations for the six access switches.
 
 The configurations cover the following technologies:
 
+- IPv4 and IPv6 addressing and routing
+- Static and dynamic routing
+- OSPF dynamic routing
 - VLANs and 802.1Q trunking
 - Layer 2 and Layer 3 EtherChannel
 - Inter-VLAN routing
 - HSRPv2 gateway redundancy
 - Rapid PVST+
-- OSPF dynamic routing
-- DHCP relay
+- DHCP server and DHCP relay
+- Network Address Translation (NAT) and PAT
 - SSH remote management
 - SNMP, NTP and Syslog
 - DHCP Snooping and Dynamic ARP Inspection
 - Port Security
 - LLDP
+- Wireless network infrastructure connectivity
 
 ## Notes
 
-- Configurations are derived from the completed Packet Tracer lab.
+- Configurations are derived from the completed Cisco Packet Tracer lab.
 - These files represent the lab configuration and should not be interpreted as production-ready configurations.
+- Credentials and authentication values are intended exclusively for this educational simulation.
 - Packet Tracer simulation behavior may differ from physical Cisco hardware implementations.
+
+## Navigation
+
+- [Main Project README](../README.md)
+- [Technical Documentation](../documentation/README.md)
+- [Verification Evidence](../evidence/README.md)
