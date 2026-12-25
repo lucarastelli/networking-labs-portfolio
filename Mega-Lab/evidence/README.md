@@ -18,6 +18,8 @@ evidence/
 │   └── README.md
 ├── ssh/
 │   └── README.md
+├── wan-failover/
+│   └── README.md
 └── security/
     ├── README.md
     ├── access/
@@ -53,6 +55,12 @@ VTP and Syslog verification screenshots collected from all six Access switches.
 Evidence documenting SSH and RSA key verification activities across the network infrastructure.
 
 - [SSH Verification Evidence](ssh/README.md)
+
+### WAN Failover Verification
+
+Operational evidence documenting primary and secondary WAN route transitions, backup connectivity and primary route restoration on R1.
+
+- [WAN Failover Verification Evidence](wan-failover/README.md)
 
 ### Network Security Verification
 
