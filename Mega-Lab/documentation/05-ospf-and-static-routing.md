@@ -91,7 +91,7 @@ router ospf 1
  passive-interface Loopback0
 ```
 
-This enables OSPF on the required LAN-facing interfaces and advertises the Loopback0 address without forming an OSPF neighbor relationship on that interface.
+This enables OSPF on the required routed interfaces and advertises the Loopback0 address without forming an OSPF neighbor relationship on the loopback interface.
 
 ## 2. OSPF Network Advertisement
 
