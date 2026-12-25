@@ -9,6 +9,21 @@ VLANs provide logical network segmentation based on device roles and services. L
 
 VTPv2 is used to distribute VLAN information within each office, while 802.1Q trunks carry the required VLAN traffic between Access and Distribution switches.
 
+## Quick Navigation
+
+| Section | Description |
+|---|---|
+| [Layer 2 EtherChannel](#1-layer-2-etherchannel) | PAgP and LACP configuration |
+| [Trunk Configuration](#2-trunk-configuration) | 802.1Q trunks and VLAN settings |
+| [VTPv2 Configuration](#3-vtpv2-configuration) | VTP domains and operating modes |
+| [VLAN Creation and Distribution](#4-vlan-creation-and-distribution) | VLAN segmentation and propagation |
+| [Access Port Configuration](#5-access-port-configuration) | End-device port assignments |
+| [WLC1 Connectivity](#6-wlc1-connectivity) | Wireless controller trunk configuration |
+| [Unused Interface Shutdown](#7-unused-interface-shutdown) | Administrative shutdown of unused ports |
+| [Verification](#8-verification) | Verification commands and objectives |
+| [Implementation Notes](#implementation-notes) | Design considerations and configuration notes |
+| [Related Documentation](#related-documentation) | Project documentation and configurations |
+
 ## Configuration Objectives
 
 The following technologies and configurations were implemented:
