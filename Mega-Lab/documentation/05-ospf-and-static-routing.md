@@ -344,7 +344,7 @@ Static default routes on R1 provide primary and backup Internet paths, while OSP
 
 ### Router and Switch Running Configurations
 
-- [R1](../configurations/R1-running-config.txt)
+- [R1](../configurations/routers/R1-running-config.txt)
 - [CSW1](../configurations/core/CSW1-running-config.txt)
 - [CSW2](../configurations/core/CSW2-running-config.txt)
 - [DSW-A1](../configurations/distribution/DSW-A1-running-config.txt)
