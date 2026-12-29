@@ -9,14 +9,14 @@ The screenshots document IPv6 interface addressing, WAN next-hop connectivity, d
 
 | File | Description |
 |---|---|
-| `01-r1-ipv6-interface-verification.png` | IPv6 interface addresses and operational states on R1. |
-| `02-csw1-ipv6-interface-verification.png` | IPv6 interface addresses and operational states on CSW1. |
-| `03-csw2-ipv6-interface-verification.png` | IPv6 interface addresses and operational states on CSW2. |
-| `04-r1-ipv6-primary-default-route.png` | Verification of the primary IPv6 default route via `2001:DB8:A::1` with AD 1. |
-| `05-r1-ipv6-wan-connectivity.png` | Successful IPv6 connectivity tests to both WAN next-hop addresses. |
-| `06-r1-ipv6-floating-route-active.png` | Verification of the floating IPv6 default route via `2001:DB8:B::1` with AD 2. |
-| `07-r1-ipv6-backup-connectivity.png` | Successful IPv6 connectivity test to the secondary WAN gateway during failover. |
-| `08-r1-ipv6-primary-route-restored.png` | Verification of primary IPv6 default route restoration after re-enabling the primary WAN interface. |
+| ![R1 IPv6 Interface Verification](01-r1-ipv6-interface-verification.png) | IPv6 interface addresses and operational states on R1. |
+| ![CSW1 IPv6 Interface Verification](02-csw1-ipv6-interface-verification.png) | IPv6 interface addresses and operational states on CSW1. |
+| ![CSW2 IPv6 Interface Verification](03-csw2-ipv6-interface-verification.png) | IPv6 interface addresses and operational states on CSW2. |
+| ![Primary IPv6 Default Route](04-r1-ipv6-primary-default-route.png) | Verification of the primary IPv6 default route via `2001:DB8:A::1` with AD 1. |
+| ![IPv6 WAN Connectivity](05-r1-ipv6-wan-connectivity.png) | Successful IPv6 connectivity tests to both WAN next-hop addresses. |
+| ![Floating IPv6 Default Route](06-r1-ipv6-floating-route-active.png) | Verification of the floating IPv6 default route via `2001:DB8:B::1` with AD 2. |
+| ![IPv6 Backup Connectivity](07-r1-ipv6-backup-connectivity.png) | Successful IPv6 connectivity test to the secondary WAN gateway during failover. |
+| ![Restored IPv6 Primary Route](08-r1-ipv6-primary-route-restored.png) | Verification of primary IPv6 default route restoration after re-enabling the primary WAN interface. |
 
 ## Verification Summary
 
