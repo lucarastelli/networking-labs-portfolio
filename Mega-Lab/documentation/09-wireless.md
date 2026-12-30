@@ -194,6 +194,10 @@ Verification therefore distinguishes between:
 
 Where available, screenshots of the WLC interface and relevant verification results can be included as supporting evidence.
 
+## Related Evidence
+
+- [Wireless Verification Evidence](../evidence/wireless/README.md)
+
 ## Related Documentation
 
 - [Main Project README](../README.md)
