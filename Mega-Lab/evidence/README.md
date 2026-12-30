@@ -10,24 +10,28 @@ The evidence is organized by technology and network device role.
 ```text
 evidence/
 ├── README.md
-├── ntp/
+├── access/
 │   └── README.md
 ├── distribution/
 │   └── README.md
-├── access/
+├── ipv6/
 │   └── README.md
+├── ntp/
+│   └── README.md
+├── security/
+│   ├── README.md
+│   ├── access/
+│   │   └── README.md
+│   ├── distribution/
+│   │   └── README.md
+│   └── port-security/
+│       └── README.md
 ├── ssh/
 │   └── README.md
 ├── wan-failover/
 │   └── README.md
-└── security/
-    ├── README.md
-    ├── access/
-    │   └── README.md
-    ├── distribution/
-    │   └── README.md
-    └── port-security/
-        └── README.md
+└── wireless/
+    └── README.md
 ```
 
 ## Evidence Categories
@@ -61,6 +65,18 @@ Evidence documenting SSH and RSA key verification activities across the network 
 Operational evidence documenting primary and secondary WAN route transitions, backup connectivity and primary route restoration on R1.
 
 - [WAN Failover Verification Evidence](wan-failover/README.md)
+
+### IPv6 Verification
+
+Operational evidence documenting IPv6 interface addressing, WAN connectivity, primary and floating default routes, failover and primary route restoration on R1.
+
+- [IPv6 Verification Evidence](ipv6/README.md)
+
+### Wireless Verification
+
+Configuration and operational evidence documenting WLC1, WLAN settings, wireless security and Lightweight Access Point status.
+
+- [Wireless Verification Evidence](wireless/README.md)
 
 ### Network Security Verification
 
@@ -97,4 +113,3 @@ Some features may behave differently in Packet Tracer compared with real Cisco h
 - [Core Switch Configurations](../configurations/core/README.md)
 - [Distribution Switch Configurations](../configurations/distribution/README.md)
 - [Access Switch Configurations](../configurations/access/README.md)
-
