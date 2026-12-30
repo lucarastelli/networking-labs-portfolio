@@ -14,6 +14,24 @@ The screenshots document the WLC1 dynamic interface, WLAN configuration, wireles
 | `03-wlc1-wlan-security.png` | WPA2 security policy, AES encryption and Pre-Shared Key authentication settings. |
 | `04-wlc1-access-points-summary.png` | WLC1 Access Point Summary showing two access points Up and zero Down. |
 
+## Screenshot Gallery
+
+### 1. WLC1 – Dynamic Interface
+
+![WLC1 Dynamic Interface](01-wlc1-dynamic-interface.png)
+
+### 2. WLC1 – WLAN Configuration
+
+![WLC1 WLAN Configuration](02-wlc1-wlan-configuration.png)
+
+### 3. WLC1 – Wireless Security
+
+![WLC1 Wireless Security](03-wlc1-wlan-security.png)
+
+### 4. WLC1 – Access Points Summary
+
+![WLC1 Access Points Summary](04-wlc1-access-points-summary.png)
+
 ## Verification Summary
 
 The screenshots confirm the following WLC1 configuration:
